@@ -1,0 +1,18 @@
+{
+  "name": "watch",
+  "title": "Watch",
+  "description": "Watch movies and series in the browser or an app.",
+  "tier": 1,
+  "namespace": "tunnel",
+  "door": "main",
+  "ports": { "jellyfin": 8096 },
+  "ram_mb": 1536,
+  "pids": 1024,
+  "needs": [],
+  "links": [
+    { "title": "Watch", "path": "/watch/" }
+  ],
+  "rotate": { "env": [], "password": ["WATCH_PASSWORD"] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/jellyfin/jellyfin/releases"
+}

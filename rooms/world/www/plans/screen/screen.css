@@ -1,0 +1,24 @@
+/* rooms/world/www/plans/screen/screen.css — the looks of the plan "screen":
+   the film's own window in the top left corner, and the projector's window.
+   The screen brings this sheet itself (window.js fetches it); buttons,
+   fields, lists and the window itself are the game's (world.css). Every
+   class of the screen starts with wd-screen-, but for the film's own
+   window, wd-pip. */
+
+/* Half the window wide and half the window high, fixed in the top left
+   corner: a quarter of the window. Where something lies over a side of the
+   window (the phone: world.css says by how much), it is the top left
+   corner of what stays free. It is a picture only. */
+.wd-ui > .wd-pip {
+  position: absolute; left: var(--wd-room-left); top: 0; width: calc(var(--wd-room) / 2); height: 50%; box-sizing: border-box;
+  pointer-events: none; background: #101418;
+  border: solid var(--wd-ink); border-width: 0 3px 3px 0; border-radius: 0 0 14px 0;
+}
+
+.wd-screen-title { margin: 6px 0 0; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.wd-screen-says { margin: 6px 0 0; font-weight: 600; }
+.wd-screen-says:empty { display: none; }
+.wd-screen-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 8px; }
+.wd-screen-time { flex: none; min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; color: var(--wd-soft); }
+.wd-screen-slider { flex: 1; min-width: 90px; height: 44px; margin: 0; accent-color: var(--wd-accent); }
+.wd-screen-loud { flex: none; color: var(--wd-soft); }

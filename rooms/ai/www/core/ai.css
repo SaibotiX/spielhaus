@@ -1,0 +1,311 @@
+/* rooms/ai/www/core/ai.css — the AI room's shared stylesheet: one centred
+   column (wider on the Terminal tab), the tab bar, cards, forms, file
+   lists, run logs and the scratchpad's notes; on a phone (below 700 px) one
+   full-width column with a 16 px side gutter, every field at 16 px (no
+   zoom on focus in mobile browsers), every button, tab and link at least
+   44 px high and the four tabs in one row on a narrow phone screen (15 px
+   text, about 5 px padding). It imports no other sheet, names no outside address and uses no
+   unit of the viewport's height. */
+
+:root {
+  --ai-bg: #fbfaf7;
+  --ai-fg: #1f2328;
+  --ai-muted: #5b616b;
+  --ai-line: #d8d4cc;
+  --ai-card: #ffffff;
+  --ai-accent: #2f5f8a;
+  --ai-accent-fg: #ffffff;
+  --ai-error: #a1271b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ai-bg: #16181b;
+    --ai-fg: #e7e5e0;
+    --ai-muted: #a3a8b0;
+    --ai-line: #3a3e44;
+    --ai-card: #1f2226;
+    --ai-accent: #7fb0dc;
+    --ai-accent-fg: #10161c;
+    --ai-error: #f08a7e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  padding: 1rem;
+  max-width: 48rem;
+  background: var(--ai-bg);
+  color: var(--ai-fg);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ai-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ai-title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.ai-status {
+  margin: 0.5rem 0 1rem;
+  color: var(--ai-muted);
+}
+
+.ai-said {
+  color: var(--ai-fg);
+  font-weight: 600;
+}
+
+.ai-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  font-size: 16px;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+select,
+input[type="password"] {
+  padding: 0.4rem;
+  border: 1px solid var(--ai-line);
+  border-radius: 6px;
+  background: var(--ai-card);
+  color: var(--ai-fg);
+}
+
+.ai-button {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--ai-line);
+  border-radius: 6px;
+  background: var(--ai-card);
+  color: var(--ai-fg);
+  cursor: pointer;
+}
+
+a.ai-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.ai-primary {
+  align-self: flex-start;
+  border-color: var(--ai-accent);
+  background: var(--ai-accent);
+  color: var(--ai-accent-fg);
+}
+
+.ai-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ai-accent);
+}
+
+.ai-note {
+  color: var(--ai-muted);
+  font-size: 0.95rem;
+}
+
+.ai-heading {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.ai-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.75rem 0 0.5rem;
+  border-bottom: 1px solid var(--ai-line);
+}
+
+.ai-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  color: var(--ai-accent);
+  text-decoration: none;
+}
+
+.ai-tab-on {
+  border-color: var(--ai-line);
+  background: var(--ai-card);
+  color: var(--ai-fg);
+  font-weight: 600;
+}
+
+.ai-wide {
+  max-width: 72rem;
+}
+
+.ai-card {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ai-line);
+  border-radius: 6px;
+  background: var(--ai-card);
+  list-style: none;
+}
+
+.ai-card > p,
+.ai-card > form {
+  margin: 0.5rem 0 0;
+}
+
+.ai-workflows,
+.ai-jobs,
+.ai-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-wf {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.ai-sub {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.ai-files li,
+.ai-jobs li {
+  margin: 0.1rem 0;
+}
+
+.ai-runform {
+  margin: 0 0 0.75rem;
+}
+
+.ai-runform .ai-note {
+  margin: 0.25rem 0 0;
+}
+
+.ai-run {
+  font-weight: 600;
+}
+
+.ai-log {
+  max-height: 24rem;
+  overflow: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--ai-line);
+  border-radius: 6px;
+  background: var(--ai-card);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+.ai-log:empty {
+  display: none;
+}
+
+input[type="text"],
+input:not([type]),
+input[type="file"] {
+  padding: 0.4rem;
+  border: 1px solid var(--ai-line);
+  border-radius: 6px;
+  background: var(--ai-card);
+  color: var(--ai-fg);
+  width: 100%;
+}
+
+code {
+  font-size: 0.95em;
+}
+
+.ai-error {
+  color: var(--ai-error);
+  font-weight: 600;
+}
+
+.ai-pad-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-pad > .ai-pad-meta {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.ai-pad-summary {
+  margin: 0.25rem 0 0;
+  font-size: 1.05rem;
+}
+
+.ai-pad-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 699px) {
+  body {
+    max-width: none;
+    padding: 0.75rem 16px;
+  }
+
+  .ai-primary,
+  .ai-button {
+    width: 100%;
+  }
+
+  .ai-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Four tabs in 358 px (a narrow phone screen less the gutters): the labels at 15 px are
+     at most about 300 px in a wide sans font, the current one bold, plus
+     8 x 4.8 px padding, 8 px of borders and 3 x 4 px gaps. */
+  .ai-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 0.3rem;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .ai-wide {
+    max-width: none;
+  }
+
+  select {
+    width: 100%;
+  }
+}

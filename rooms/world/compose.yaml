@@ -1,0 +1,109 @@
+# rooms/world/compose.yaml — the World room: a small 2D world to walk
+# through, drawn in the page, each place of it a game; the first one is a
+# duel in Japanese vocabulary taken from the library's e-books. One place
+# is an open-air cinema whose screen shows the house's films. Beside the
+# game the page has a radio that plays the house's music. The house's own
+# code (rooms/world/app, the page in rooms/world/www) run by the pinned
+# official Python image.
+#
+# A plain room: no network_mode, so it sits on the internal network with no
+# route to the internet, on port 8094; Caddy reaches it as spielhaus-world:8094. It
+# needs none: the page loads nothing from outside, and the room fetches
+# nothing. Every other container of the plain network can reach this port
+# too, so a page asks for the login (WORLD_PASSWORD) and the API for the
+# login or the key (WORLD_API_KEY); identity headers are never trusted.
+# Paths are relative to the repository root. Runs as PUID:PGID with every
+# capability dropped.
+#
+# The folders, each beside the room's own (a mount never lies inside a
+# folder a container can write):
+#   data/world           the room's state: room.db (logins, options, badges,
+#                        the words gathered and met): read-write
+#   data/world.language  the tokenizer's dictionary and the two word tables,
+#                        checked against room.json's pins and put there by
+#                        init.sh: read-only
+#   data/world.hand      what the operator hands in from a local machine (language/,
+#                        dict/): read-only; the room reads dict/ from it
+#   data/library/books   the library's e-books: read-only, nothing is ever
+#                        changed or deleted from this room
+#   data/library/music   the library's music, for the radio: read-only, as
+#                        the Listen room has it; the room only lists the
+#                        files' names and sends a song to the page that
+#                        asks for it with the login
+#   data/library/tv, data/library/movies, data/library/tube
+#                        the library's films, for the screens of the world:
+#                        read-only, as the Watch room has the first two and
+#                        the Tube room fills the third; the room only lists
+#                        the files' names and sends a film to the page that
+#                        asks for it with the login. Nothing is converted
+#                        (the room starts no program), so a film a browser
+#                        cannot play stays in the Watch room.
+#   data/ai.jobs         the AI room's jobs door, that room's folder: its
+#                        socket file jobs.sock lies there, on which nothing
+#                        but its job API answers (one Claude call without
+#                        tools; rooms/ai/README.md). Read-only: this room
+#                        may open the socket and never replace it, and holds
+#                        no key. It is this room's only way to Claude; while
+#                        the AI room does not run, the game does without it.
+#   data/butler.radio    the butler's door for the radio, that room's
+#                        folder: its socket file radio.sock lies there, on
+#                        which three errands of the Music room answer and
+#                        nothing else (look an album up, want one, see where
+#                        it stands; rooms/butler/app/core/radiodoor.py).
+#                        Read-only, and no key here either. While the butler
+#                        does not run, the radio plays what the house has.
+# The image has no curl or wget: the healthcheck is one line of python3.
+# init.sh restarts the container when the code, the language files or the
+# handed-in dictionaries changed.
+services:
+  world:
+    image: python:3.14.8-slim-trixie       # the AI room's pin: no new image
+    container_name: spielhaus-world
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /app
+    # -B no byte-code files (the code is read-only), -E no PYTHON* variables,
+    # -s no user site directory
+    command: ["python3", "-B", "-E", "-s", "/app/main.py"]
+    environment:
+      - TZ=${TZ}
+      - WORLD_DATA=/data
+      - WORLD_PASSWORD=${WORLD_PASSWORD}   # the page login; the room refuses to start when empty
+      - WORLD_API_KEY=${WORLD_API_KEY}     # bearer key for wire.sh and scripts
+      - WORLD_LANGUAGE=/language
+      - WORLD_DICT=/hand/dict
+      - WORLD_EBOOKS=/library/books
+      - WORLD_MUSIC=/library/music
+      - WORLD_SERIES=/library/tv
+      - WORLD_MOVIES=/library/movies
+      - WORLD_TUBE=/library/tube
+      - WORLD_AI_DOOR=/ai/jobs.sock
+      - WORLD_BUTLER_DOOR=/butler/radio.sock
+    volumes:
+      - ./data/world:/data
+      - ./rooms/world/app:/app:ro
+      - ./rooms/world/www:/www:ro
+      - ./data/world.language:/language:ro
+      - ./data/world.hand:/hand:ro
+      - ./data/library/books:/library/books:ro
+      - ./data/library/music:/library/music:ro
+      - ./data/library/tv:/library/tv:ro
+      - ./data/library/movies:/library/movies:ro
+      - ./data/library/tube:/library/tube:ro
+      - ./data/ai.jobs:/ai:ro
+      - ./data/butler.radio:/butler:ro
+    # a small /tmp for the room's temporary files
+    tmpfs:
+      - /tmp:size=64m,mode=1777,nosuid,nodev,noexec
+    mem_limit: 512m                        # room.json ram_mb
+    pids_limit: 512
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # a plain room probes its own ping (200)
+      test: ["CMD", "python3", "-I", "-S", "-c", "import http.client as h, sys; d = h.HTTPConnection('127.0.0.1', 8094, timeout=4); d.request('GET', '/world/ping'); sys.exit(0 if d.getresponse().status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s

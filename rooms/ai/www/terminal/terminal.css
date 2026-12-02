@@ -1,0 +1,29 @@
+/* rooms/ai/www/terminal/terminal.css — the Terminal tab: the terminal area
+   alone. Its height is set by terminal.js (the rest of the window); the
+   height here is what shows until the script ran. It names no outside
+   address and uses no unit of the viewport's height. */
+
+.ai-term {
+  height: 28rem;
+  padding: 4px;
+  border: 1px solid var(--ai-line);
+  border-radius: 6px;
+  background: #000000;
+  overflow: hidden;
+}
+
+.ai-term-state {
+  margin: 0 0 0.4rem;
+  color: var(--ai-muted);
+  font-size: 0.95rem;
+}
+
+.ai-term-state[hidden] {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .ai-term {
+    height: 22rem;
+  }
+}

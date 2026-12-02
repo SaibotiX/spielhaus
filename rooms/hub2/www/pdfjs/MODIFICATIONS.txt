@@ -1,0 +1,19 @@
+PDF.js 6.3.289 (legacy build), from https://github.com/mozilla/pdf.js/releases
+Licensed under the Apache License, Version 2.0; see LICENSE in this folder.
+
+This copy was changed for spielhaus. Notice of the changes, as section 4(b) of
+the Apache License 2.0 requires:
+
+1. web/viewer.html (modified):
+   - "frame-src 'self'" was added to the Content-Security-Policy meta tag.
+   - <script> and <link> tags were added that load the hub room's own files
+     from /hub/pemacs/ (rooms/hub2/www/pemacs/ in this repository).
+   - A comment pointing to this file was added at the top.
+2. web/locale/locale.json (modified): reduced to the en-US entry only.
+3. Files removed from the release: every locale except en-US, the source
+   maps (*.map), build/pdf.sandbox.mjs, web/debugger.css, web/debugger.mjs,
+   the sample PDF (web/compressed.tracemonkey-pldi-09.pdf) and the
+   web/wasm/quickjs-eval files.
+
+Every other file is unchanged from the release. LICENSE and the license files
+under web/cmaps/, web/standard_fonts/ and web/wasm/ are upstream's, unmodified.

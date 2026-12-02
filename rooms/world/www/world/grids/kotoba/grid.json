@@ -1,0 +1,82 @@
+{
+  "title": "The grove of words",
+  "rows": [
+    "          ssssssss",
+    "       ssssssrssssssss",
+    "     ssssssssrssssssssss",
+    "   ssssssssLsrsLsssssssss",
+    "   ssssssssssrssssssssssss",
+    "sssssssssssssrssssssssssss",
+    "sssssssssssssTssssssssLssss",
+    "         ssssrssssssssssssss",
+    "       e ssLsrsLssssssssssss",
+    "      sssssssrssssssssssssss",
+    "      WErrrrrrssssssssssssss",
+    "      ssssssssssssssssssssss",
+    "         sssssssssssLsssssss",
+    "         sssssssssssssssssss",
+    "ssssssssssssssssssssssssssss",
+    "sssssssssssssssssssssssssss",
+    "  ssssssssssssssssssssssss",
+    "   ssssssssssssssssssssss",
+    "     ssssssssssssssssss",
+    "       ssssssssssssss",
+    "          ssssssss"
+  ],
+  "legend": {
+    "s": {
+      "ground": [
+        "paving"
+      ]
+    },
+    "r": {
+      "ground": [
+        "paving",
+        "world/paths/road"
+      ]
+    },
+    "T": {
+      "ground": [
+        "paving",
+        "world/paths/road"
+      ],
+      "thing": "torii"
+    },
+    "L": {
+      "ground": [
+        "paving"
+      ],
+      "thing": "lantern"
+    },
+    "E": {
+      "ground": [
+        "paving",
+        "world/paths/road"
+      ],
+      "encounter": "gate"
+    },
+    "e": {
+      "ground": [
+        "paving"
+      ],
+      "solid": true,
+      "rest": "gate"
+    },
+    "W": {
+      "ground": [
+        "paving",
+        "world/paths/road"
+      ],
+      "gate": "west"
+    }
+  },
+  "encounters": {
+    "gate": {
+      "opponent": "futamata",
+      "game": "vocabulary",
+      "difficulty": "easy",
+      "title": "The keeper of the gate",
+      "badge": "First words"
+    }
+  }
+}

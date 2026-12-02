@@ -1,0 +1,233 @@
+/* rooms/vlc/www/vlc.css — how the VLC room looks: dark, with one warm orange
+   accent. One sheet for the login page, the library and the player.
+   Every class begins with vl-. Nothing is fetched: no font, no picture. */
+
+:root {
+  --ground: #16181c;
+  --raised: #20242a;
+  --edge: #323842;
+  --words: #eceae4;
+  --quiet: #9aa0a8;
+  --accent: #ff8800;
+  --accent-dark: #c96a00;
+  --bad: #ff8a80;
+  --bar: 52px;
+  --strip: 64px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--ground);
+  color: var(--words);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* -- signs ------------------------------------------------------------- */
+.vl-icon { width: 24px; height: 24px; display: block; }
+.vl-fill { fill: currentColor; }
+.vl-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vl-brand .vl-icon { color: var(--accent); }
+
+/* -- the plain pages (login, a sentence) --------------------------------- */
+.vl-plain { display: grid; place-items: center; padding: 24px; }
+.vl-sheet { width: min(100%, 360px); background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 24px; }
+.vl-title { margin: 0 0 16px; font-size: 20px; border-bottom: 3px solid var(--accent); padding-bottom: 8px; }
+.vl-form { display: grid; gap: 10px; }
+.vl-form input { padding: 10px; border-radius: 6px; border: 1px solid var(--edge); background: var(--ground); }
+.vl-error { color: var(--bad); }
+.vl-link { color: var(--accent); }
+
+/* -- buttons -------------------------------------------------------------- */
+.vl-button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--edge); background: var(--raised); text-decoration: none; display: inline-block; }
+.vl-button:hover { border-color: var(--accent); }
+.vl-button-on, .vl-main { background: var(--accent); border-color: var(--accent); color: #1a1205; font-weight: 600; }
+.vl-key { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; flex: none; }
+.vl-key:hover { background: rgba(255, 255, 255, 0.12); }
+.vl-key:disabled { opacity: 0.35; cursor: default; }
+.vl-key-on { color: var(--accent); }
+.vl-key-main { width: 52px; height: 52px; background: var(--accent); color: #1a1205; }
+.vl-key-main:hover { background: var(--accent-dark); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* -- the bar and the library -------------------------------------------- */
+.vl-root { min-height: 100%; }
+.vl-bar { position: sticky; top: 0; z-index: 2; height: var(--bar); display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--raised); border-bottom: 1px solid var(--edge); }
+.vl-brand { display: flex; align-items: center; gap: 6px; font-weight: 700; letter-spacing: 0.04em; }
+.vl-shelves { display: flex; gap: 2px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+.vl-tab { border: 0; background: transparent; padding: 14px 12px; border-bottom: 3px solid transparent; white-space: nowrap; color: var(--quiet); }
+.vl-tab-on { color: var(--words); border-bottom-color: var(--accent); }
+.vl-search { width: min(34vw, 240px); padding: 7px 10px; border-radius: 6px; border: 1px solid var(--edge); background: var(--ground); }
+.vl-leave { margin: 0; }
+.vl-library { padding: 16px; max-width: 1200px; margin: 0 auto; }
+.vl-playing-strip .vl-library { padding-bottom: calc(var(--strip) + 24px); }
+.vl-playing-full { overflow: hidden; }
+.vl-heading { font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--quiet); margin: 20px 0 10px; }
+.vl-note { color: var(--quiet); }
+.vl-crumbs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.vl-crumb { border: 0; background: transparent; padding: 4px 2px; color: var(--quiet); }
+.vl-crumb::after { content: " ›"; }
+.vl-crumb:last-child { color: var(--words); font-weight: 600; }
+.vl-crumb:last-child::after { content: ""; }
+.vl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.vl-card { border: 1px solid var(--edge); border-radius: 10px; background: var(--raised); padding: 0 0 10px; display: grid; gap: 6px; text-align: left; overflow: hidden; position: relative; }
+.vl-card:hover { border-color: var(--accent); }
+.vl-card-picture, .vl-card-sign { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: grid; place-items: center; background: #0f1114; color: var(--quiet); }
+.vl-card-sign .vl-icon { width: 44px; height: 44px; }
+.vl-card-shelf .vl-card-sign { aspect-ratio: 16 / 9; color: var(--accent); }
+.vl-card-name { padding: 0 10px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.vl-card-count { padding: 0 10px; color: var(--quiet); font-size: 13px; }
+.vl-card .vl-progress { margin: 0 10px; }
+.vl-card .vl-seen { position: absolute; top: 8px; right: 8px; }
+.vl-files { display: grid; gap: 2px; }
+.vl-file { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; text-align: left; min-height: 52px; }
+.vl-file:hover { background: var(--raised); }
+.vl-file .vl-card-picture, .vl-file-sign, .vl-file .vl-card-sign { width: 40px; height: 40px; aspect-ratio: auto; border-radius: 6px; flex: none; display: grid; place-items: center; background: #0f1114; color: var(--quiet); object-fit: cover; }
+.vl-file .vl-card-sign .vl-icon { width: 24px; height: 24px; }
+.vl-file-words { flex: 1; min-width: 0; display: grid; }
+.vl-file-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-file-path { color: var(--quiet); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-progress { display: block; height: 4px; width: 72px; border-radius: 2px; background: var(--edge); overflow: hidden; flex: none; }
+.vl-card .vl-progress { width: auto; }
+.vl-progress-done { display: block; height: 100%; background: var(--accent); }
+.vl-seen { color: var(--accent); flex: none; }
+
+/* -- sliders ------------------------------------------------------------- */
+.vl-slider { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; margin: 0; min-width: 0; cursor: pointer; }
+.vl-slider::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: var(--edge); }
+.vl-slider::-moz-range-track { height: 5px; border-radius: 3px; background: var(--edge); }
+.vl-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; margin-top: -5px; border-radius: 50%; background: var(--accent); border: 0; }
+.vl-slider::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: var(--accent); border: 0; }
+.vl-through { flex: 1; --stands: 0%; --ready: 0%; }
+.vl-through::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--accent) var(--stands), #8a8f98 var(--stands), #8a8f98 var(--ready), #454b55 var(--ready)); }
+.vl-through::-moz-range-track { background: linear-gradient(to right, var(--accent) var(--stands), #8a8f98 var(--stands), #8a8f98 var(--ready), #454b55 var(--ready)); }
+.vl-loud { width: 90px; }
+
+/* -- the stage ----------------------------------------------------------- */
+.vl-stage { position: fixed; z-index: 5; background: #000; color: #fff; }
+.vl-stage-full { inset: 0; }
+.vl-frame { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.vl-video { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 100%; height: 100%; object-fit: contain; background: #000; }
+.vl-video-unseen { opacity: 0; }
+.vl-cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 72px 16px 150px; background: radial-gradient(circle at 50% 30%, #2a2018, #0c0c0d); }
+.vl-cover-picture { max-width: min(70vw, 420px); max-height: 48vh; border-radius: 10px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); }
+.vl-cover-sign { color: var(--accent); }
+.vl-cover-sign .vl-icon { width: 120px; height: 120px; }
+.vl-cover-title { margin: 0; font-size: 20px; text-align: center; }
+.vl-layer { position: absolute; inset: 0; pointer-events: none; font-size: 100%; }
+.vl-words { position: absolute; left: 4%; right: 4%; bottom: 14%; display: grid; justify-items: center; gap: 2px; }
+.vl-words-top { bottom: auto; top: 10%; }
+.vl-words-line { margin: 0; padding: 0 0.3em; pointer-events: auto; user-select: text; -webkit-user-select: text; white-space: pre-line; text-align: center;
+  font: 600 clamp(1.05em, 3.1vw, 2.1em)/1.25 "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000; }
+.vl-stage:not(.vl-quiet) .vl-words { bottom: max(14%, 150px); }
+.vl-middle { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; pointer-events: none; padding: 24px; text-align: center; }
+.vl-middle > * { pointer-events: auto; }
+.vl-middle-words { margin: 0; max-width: 34em; font-size: 18px; background: rgba(0, 0, 0, 0.6); padding: 10px 14px; border-radius: 8px; }
+.vl-middle-play { width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--accent); color: #1a1205; display: grid; place-items: center; }
+.vl-middle-play .vl-icon { width: 56px; height: 56px; }
+.vl-waiting { width: 54px; height: 54px; border-radius: 50%; border: 5px solid rgba(255, 255, 255, 0.25); border-top-color: var(--accent); animation: vl-turn 0.9s linear infinite; pointer-events: none; }
+@keyframes vl-turn { to { transform: rotate(360deg); } }
+.vl-toast { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); margin: 0; display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.72); padding: 8px 12px; border-radius: 8px; max-width: 92%; }
+.vl-top { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px 26px; background: linear-gradient(rgba(0, 0, 0, 0.78), transparent); }
+.vl-top-words { flex: 1; min-width: 0; }
+.vl-top-title { margin: 0; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-top-way { margin: 0; font-size: 13px; color: #c9c5bb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); display: grid; gap: 4px; }
+.vl-controls-line { display: flex; align-items: center; gap: 10px; }
+.vl-controls-keys { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.vl-clock { font-variant-numeric: tabular-nums; font-size: 14px; min-width: 3.4em; text-align: center; }
+.vl-volume { display: flex; align-items: center; }
+.vl-gap { flex: 1; }
+.vl-quiet .vl-top, .vl-quiet .vl-controls { opacity: 0; pointer-events: none; }
+.vl-quiet { cursor: none; }
+.vl-top, .vl-controls { transition: opacity 0.25s; }
+
+/* -- a sheet beside the picture ------------------------------------------ */
+.vl-panel { position: absolute; top: 0; right: 0; bottom: var(--foot, 110px); width: min(100%, 360px); background: rgba(22, 24, 28, 0.94); border-left: 1px solid var(--edge); display: flex; flex-direction: column; z-index: 1; }
+.vl-panel-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--edge); }
+.vl-panel-title { margin: 0; font-size: 17px; }
+.vl-panel-body { padding: 12px 16px 24px; overflow-y: auto; display: grid; gap: 10px; align-content: start; }
+.vl-panel-head { margin: 10px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--quiet); }
+.vl-panel-note { margin: 0; color: var(--quiet); font-size: 14px; }
+.vl-row { display: grid; grid-template-columns: 1fr; gap: 4px; }
+.vl-row-label { font-size: 14px; color: var(--quiet); }
+.vl-row-note { font-size: 13px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.vl-select { padding: 8px; border-radius: 6px; border: 1px solid var(--edge); background: var(--ground); width: 100%; }
+.vl-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.vl-check { display: flex; align-items: center; gap: 8px; }
+.vl-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.vl-pick { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; }
+.vl-pick:hover { background: var(--raised); }
+.vl-pick-on { border-color: var(--accent); }
+.vl-pick-mark { width: 24px; height: 24px; color: var(--accent); flex: none; }
+.vl-pick-words { display: grid; min-width: 0; }
+.vl-pick-note { font-size: 13px; color: var(--quiet); }
+/* the equalizer: a field of ten upright sliders with a scale of decibels at its side; the lines across mark
+   +20, +10, 0, -10 and -20 dB, the one at 0 the strongest. --knob is half a slider's knob: a knob's middle
+   travels from that far below the top to that far above the bottom, and the lines and the scale follow it */
+.vl-eq { display: grid; gap: 8px; }
+.vl-eq-off { opacity: 0.45; }
+.vl-eq-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.vl-eq-value { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vl-eq-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--quiet); margin-top: -6px; }
+.vl-eq-ends-bands { margin-top: 0; padding-left: 34px; }
+.vl-eq-field { --knob: 8px; --high: 150px; display: grid; grid-template-columns: 30px 1fr; gap: 4px; }
+.vl-eq-scale { display: flex; flex-direction: column; justify-content: space-between; height: var(--high); margin-top: 20px; padding: calc(var(--knob) - 7px) 0; font-size: 11px; line-height: 14px; color: var(--quiet); text-align: right; font-variant-numeric: tabular-nums; }
+.vl-bands { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0; }
+.vl-band { display: grid; grid-template-rows: 20px var(--high) auto; justify-items: center; min-width: 0; }
+.vl-band-value { font-size: 10px; line-height: 20px; color: var(--words); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; white-space: nowrap; }
+.vl-band .vl-slider { writing-mode: vertical-lr; direction: rtl; width: 100%; height: var(--high);
+  background:
+    linear-gradient(#6b727d, #6b727d) center calc(50%) / 100% 1px no-repeat,
+    linear-gradient(var(--edge), var(--edge)) center var(--knob) / 100% 1px no-repeat,
+    linear-gradient(var(--edge), var(--edge)) center calc(25% + var(--knob) / 2) / 100% 1px no-repeat,
+    linear-gradient(var(--edge), var(--edge)) center calc(75% - var(--knob) / 2) / 100% 1px no-repeat,
+    linear-gradient(var(--edge), var(--edge)) center calc(100% - var(--knob)) / 100% 1px no-repeat; }
+.vl-band .vl-slider::-webkit-slider-runnable-track { width: 4px; height: 100%; border-radius: 2px; background: #454b55; }
+.vl-band .vl-slider::-moz-range-track { width: 4px; height: 100%; border-radius: 2px; background: #454b55; }
+.vl-band .vl-slider::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: 0; margin-left: -6px; }
+.vl-band .vl-slider::-moz-range-thumb { width: 16px; height: 16px; }
+.vl-band-name { display: grid; justify-items: center; font-size: 11px; line-height: 13px; color: var(--quiet); padding-top: 4px; }
+.vl-slider:disabled { cursor: default; }
+.vl-select:disabled, .vl-button:disabled { cursor: default; opacity: 0.7; }
+.vl-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 14px; }
+.vl-facts dt { color: var(--quiet); text-transform: capitalize; }
+.vl-facts dd { margin: 0; overflow-wrap: anywhere; }
+
+/* beside a sheet the picture keeps to the space that is left, on a screen wide enough for both */
+@media (min-width: 900px) {
+  .vl-stage-sheet .vl-frame { right: 360px; }
+}
+
+/* -- the stage as a strip at the page's foot ------------------------------ */
+.vl-strip { display: none; }
+.vl-stage-strip { left: 0; right: 0; bottom: 0; height: calc(var(--strip) + env(safe-area-inset-bottom)); background: var(--raised); border-top: 2px solid var(--accent); }
+.vl-stage-strip .vl-frame { inset: 6px auto auto 8px; width: 92px; height: 52px; border-radius: 6px; cursor: pointer; }
+.vl-stage-strip .vl-top, .vl-stage-strip .vl-controls, .vl-stage-strip .vl-panel, .vl-stage-strip .vl-layer, .vl-stage-strip .vl-toast { display: none; }
+.vl-stage-strip .vl-cover { padding: 0; }
+.vl-stage-strip .vl-cover-title { display: none; }
+.vl-stage-strip .vl-cover-picture { max-width: 92px; max-height: 52px; border-radius: 0; }
+.vl-stage-strip .vl-cover-sign .vl-icon { width: 32px; height: 32px; }
+.vl-stage-strip .vl-middle { padding: 0; transform: scale(0.45); }
+.vl-stage-strip .vl-strip { position: absolute; left: 110px; right: 6px; top: 0; height: var(--strip); display: flex; align-items: center; gap: 2px; }
+.vl-strip-words { flex: 1; min-width: 0; border: 0; background: transparent; text-align: left; padding: 8px 4px; }
+.vl-strip-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* on a phone a sheet takes the lower part of the screen and the picture the part above it: what a sheet changes
+   (the sound, the picture's light, a subtitle) is seen while it is changed */
+@media (max-width: 640px) {
+  .vl-panel { top: auto; left: 0; width: 100%; height: 56%; background: var(--ground); border-left: 0; border-top: 1px solid var(--edge); border-radius: 12px 12px 0 0; }
+  .vl-stage-sheet .vl-frame { bottom: calc(var(--foot, 110px) + 56%); }
+  .vl-loud { display: none; }
+  .vl-key { width: 40px; height: 40px; }
+  .vl-search { width: 30vw; }
+  .vl-cards { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+}

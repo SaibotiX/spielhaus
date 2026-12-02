@@ -1,0 +1,255 @@
+/* rooms/world/www/world.css — the World room's one style sheet: the login and
+   error pages, the canvas the world is drawn on, what lies over it while
+   walking, and the game's windows (meeting, duel) with what a window is
+   built from (buttons, fields, lists). Every class starts with wd-. Laid
+   out for a phone first: 44 px targets, 16 px fields (smaller ones make a
+   phone zoom in).
+
+   What lies over the world is stacked in three layers: what belongs to the
+   walk at the bottom, the player's phone over that (phone/phone.css), a
+   window of the game over everything. Where a body of the phone covers an
+   edge of the window, the walk's own things make room: --wd-room-left,
+   -right, -top and -bottom say by how much (game.js sets them). */
+
+:root {
+  --wd-ink: #22313c;
+  --wd-paper: #fffaf0;
+  --wd-soft: #5d6b76;
+  --wd-accent: #f0654a;
+  --wd-right: #2f8f5b;
+  --wd-wrong: #c8402f;
+  --wd-japanese: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+}
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  color: var(--wd-ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+[lang="ja"] { font-family: var(--wd-japanese); }
+
+/* --- the login and the error page --- */
+
+.wd-plain { background: #1f4737; min-height: 100vh; display: grid; place-items: center; }
+.wd-sheet {
+  background: var(--wd-paper); border: 3px solid var(--wd-ink); border-radius: 18px;
+  padding: 20px 22px; width: min(88vw, 360px);
+}
+.wd-title { margin: 0 0 14px; font-size: 1.3rem; }
+.wd-form { display: grid; gap: 10px; }
+.wd-form input { font: inherit; padding: 10px 12px; border: 2px solid var(--wd-ink); border-radius: 12px; }
+.wd-link { color: var(--wd-ink); }
+.wd-error { color: var(--wd-wrong); font-weight: 600; margin: 8px 0; }
+.wd-error:empty { display: none; }
+.wd-muted { color: var(--wd-soft); margin: 4px 0; }
+
+/* --- buttons and fields --- */
+
+.wd-button {
+  font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; cursor: pointer;
+  color: var(--wd-ink); background: #fff; border: 2px solid var(--wd-ink); border-radius: 12px;
+}
+.wd-button:active { transform: translateY(1px); }
+.wd-main { background: var(--wd-accent); color: #fff; }
+.wd-quiet { background: transparent; border-color: transparent; text-decoration: underline; }
+.wd-icon-button {
+  font: inherit; font-size: 1.5rem; line-height: 1; width: 44px; height: 44px; cursor: pointer;
+  background: transparent; border: 0; color: var(--wd-ink);
+}
+.wd-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.wd-field, .wd-select {
+  font: inherit; width: 100%; box-sizing: border-box; padding: 10px 12px; margin-top: 12px;
+  border: 2px solid var(--wd-ink); border-radius: 12px; background: #fff; color: var(--wd-ink);
+}
+.wd-label { display: block; font-weight: 600; }
+.wd-check-label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.wd-check { width: 22px; height: 22px; accent-color: var(--wd-accent); }
+.wd-option { padding: 10px 0; border-bottom: 1px solid #e6dcc6; }
+.wd-option:last-child { border-bottom: 0; }
+
+/* --- the world and what lies over it --- */
+
+.wd-game { overflow: hidden; background: #1f4737; overscroll-behavior: none; }
+.wd-view {
+  position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.wd-ui {
+  position: fixed; inset: 0; pointer-events: none;
+  --wd-room-left: 0px; --wd-room-right: 0px; --wd-room-top: 0px; --wd-room-bottom: 0px;
+  /* what stays free of the window's width, and the middle of that */
+  --wd-room: calc(100% - var(--wd-room-left) - var(--wd-room-right));
+  --wd-room-middle: calc(var(--wd-room-left) + var(--wd-room) / 2);
+}
+.wd-ui > * { pointer-events: auto; }
+.wd-tools {
+  position: absolute; display: flex; gap: 8px;
+  top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
+}
+.wd-tool {
+  width: 50px; height: 54px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: transparent; border: 0; filter: drop-shadow(0 3px 0 rgba(16, 24, 32, 0.4));
+}
+.wd-tool:hover, .wd-tool:focus-visible { outline: 0; transform: translateY(-2px); }
+.wd-tool:active { transform: translateY(1px); }
+.wd-place, .wd-notice {
+  position: absolute; left: var(--wd-room-middle); transform: translateX(-50%); margin: 0; padding: 8px 16px;
+  max-width: calc(var(--wd-room) * 0.86); box-sizing: border-box; text-align: center; pointer-events: none;
+  color: #fff; background: rgba(20, 30, 40, 0.72); border-radius: 999px;
+  opacity: 0; transition: opacity 0.4s, top 0.2s ease-out, bottom 0.2s ease-out;
+}
+.wd-place { top: calc(14px + var(--wd-room-top) + env(safe-area-inset-top)); font-weight: 600; letter-spacing: 0.02em; }
+.wd-notice { bottom: calc(84px + var(--wd-room-bottom) + env(safe-area-inset-bottom)); border-radius: 14px; }
+.wd-place.wd-shown, .wd-notice.wd-shown { opacity: 1; }
+.wd-prompt {
+  position: absolute; left: var(--wd-room-middle); transform: translateX(-50%);
+  bottom: calc(22px + var(--wd-room-bottom) + env(safe-area-inset-bottom));
+  font: inherit; font-weight: 700; min-height: 48px; padding: 8px 26px; cursor: pointer;
+  color: #fff; background: var(--wd-accent); border: 3px solid var(--wd-ink); border-radius: 999px;
+  transition: bottom 0.2s ease-out;
+}
+.wd-stick {
+  position: absolute; width: 112px; height: 112px; margin: -56px 0 0 -56px; pointer-events: none;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.18); border: 2px solid rgba(255, 255, 255, 0.5);
+}
+.wd-stick-knob {
+  position: absolute; left: 32px; top: 32px; width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+}
+.wd-dark {
+  position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none;
+  transition: opacity 0.16s linear;
+}
+.wd-dark.wd-shown { opacity: 1; }
+.wd-start-error {
+  position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(80vw, 420px);
+  background: var(--wd-paper); border: 3px solid var(--wd-ink); border-radius: 18px; padding: 18px;
+}
+
+/* --- windows --- */
+
+.wd-backdrop {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; overflow: auto;
+  padding: 12px; box-sizing: border-box; background: rgba(16, 24, 32, 0.55);
+}
+.wd-window {
+  width: min(100%, 440px); max-height: 100%; overflow: auto; box-sizing: border-box;
+  background: var(--wd-paper); border: 3px solid var(--wd-ink); border-radius: 18px;
+  box-shadow: 0 10px 0 rgba(16, 24, 32, 0.35);
+}
+.wd-wide { width: min(100%, 640px); }
+.wd-window-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 0 18px; }
+.wd-window-title { margin: 0; font-size: 1.15rem; }
+.wd-window-body { padding: 6px 18px 18px; }
+
+/* a window on another room: that room's page in a frame, under a strip of
+   the game's own (ui/guest.js) */
+.wd-guest-back { padding: 6px; }
+.wd-guest {
+  width: min(100%, 1080px); height: 100%; max-height: 100%; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.wd-guest-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 10px 8px 16px; border-bottom: 2px solid var(--wd-ink);
+}
+.wd-guest-what { min-width: 0; }
+.wd-guest-what .wd-window-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wd-guest-line { margin: 0; color: var(--wd-soft); font-weight: 600; }
+.wd-guest-line.wd-guest-reached { color: var(--wd-right); }
+.wd-guest-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 16px; }
+.wd-guest-notes:has(.wd-guest-note:not([hidden])) { padding: 10px 16px; }
+.wd-guest-note { margin: 0; flex: 1 1 240px; }
+.wd-guest-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #1b1d21; }
+
+/* a list to choose from: rows that are buttons over the whole width */
+.wd-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.wd-list > li { border-top: 1px solid #e6dcc6; }
+.wd-list > .wd-muted { padding: 10px 2px; }
+.wd-list-head { padding: 14px 2px 4px; font-weight: 700; color: var(--wd-soft); }
+.wd-row {
+  display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 44px;
+  box-sizing: border-box; padding: 6px 2px; cursor: pointer; text-align: left;
+  font: inherit; color: var(--wd-ink); background: transparent; border: 0;
+}
+.wd-row:active { background: #ffe9d6; }
+.wd-row-text { overflow-wrap: anywhere; }
+.wd-row-on .wd-row-text { font-weight: 700; color: var(--wd-accent); }
+.wd-button:disabled, .wd-field:disabled { opacity: 0.5; cursor: default; }
+
+.wd-speaker { display: flex; gap: 12px; align-items: flex-start; }
+.wd-portrait { height: 96px; width: auto; flex: none; }
+.wd-speech {
+  flex: 1; background: #fff; border: 2px solid var(--wd-ink); border-radius: 14px; padding: 4px 14px;
+}
+.wd-speech p { margin: 8px 0; }
+.wd-news { font-weight: 600; }
+
+.wd-badges { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.wd-badge { display: flex; gap: 14px; align-items: center; }
+.wd-medal { width: 72px; height: 63px; flex: none; }
+.wd-badge-name { margin: 0; font-size: 1.05rem; }
+
+/* --- the duel --- */
+
+.wd-duel { padding: 12px 14px 14px; }
+.wd-duel-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+.wd-side { text-align: center; }
+.wd-side .wd-portrait { height: 76px; }
+.wd-side-name { margin: 0; font-weight: 600; }
+.wd-shape { width: min(38vw, 170px); height: min(38vw, 170px); }
+.wd-mark { display: inline-block; min-width: 1.2em; font-weight: 800; }
+.wd-right { color: var(--wd-right); }
+.wd-wrong { color: var(--wd-wrong); }
+.wd-mark.wd-right, .wd-mark.wd-wrong { animation: wd-pop 0.5s ease-out; }
+.wd-remark {
+  margin: 8px 0 0; padding: 8px 14px; background: #efeaff; border: 2px solid var(--wd-ink);
+  border-radius: 14px; font-style: italic;
+}
+.wd-card {
+  margin-top: 10px; padding: 10px 12px 12px; text-align: center;
+  background: #fff; border: 2px solid var(--wd-ink); border-radius: 14px;
+}
+.wd-ask { margin: 0; color: var(--wd-soft); font-size: 0.95rem; }
+.wd-show { margin: 2px 0; font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1.2; font-weight: 700; }
+.wd-context { margin: 0; min-height: 1.5em; color: var(--wd-soft); }
+.wd-context mark { background: #ffe08a; color: var(--wd-ink); border-radius: 4px; padding: 0 2px; }
+.wd-flash-right { animation: wd-flash-right 0.45s ease-out; }
+.wd-flash-wrong { animation: wd-flash-wrong 0.45s ease-out; }
+.wd-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.wd-choice {
+  display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; cursor: pointer;
+  font: inherit; font-size: 1.05rem; text-align: left; color: var(--wd-ink);
+  background: #fff; border: 2px solid var(--wd-ink); border-radius: 12px;
+}
+.wd-choice:active { background: #ffe9d6; }
+.wd-choice-key {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 0.8rem; font-weight: 700; color: #fff; background: var(--wd-ink);
+}
+.wd-reveal { margin: 10px 2px 0; min-height: 1.5em; }
+
+@keyframes wd-pop { from { transform: scale(1.9); } to { transform: scale(1); } }
+@keyframes wd-flash-right { from { background: #c9f2d6; } to { background: #fff; } }
+@keyframes wd-flash-wrong { from { background: #ffd0c7; } to { background: #fff; } }
+
+@media (max-width: 600px) {
+  /* a narrow window: the place's name keeps clear of the button beside it */
+  .wd-place { max-width: calc(var(--wd-room) - 150px); }
+  /* ... and another room fills it to its edges */
+  .wd-guest-back { padding: 0; }
+  .wd-guest { border-radius: 0; border-width: 0; box-shadow: none; }
+  .wd-guest-bar { padding: 6px 8px 6px 12px; }
+}
+@media (max-width: 460px) {
+  .wd-choices { grid-template-columns: 1fr; }
+  .wd-choice { min-height: 50px; }
+  .wd-side .wd-portrait { height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-mark, .wd-flash-right, .wd-flash-wrong { animation: none !important; }
+  .wd-place, .wd-notice, .wd-dark, .wd-prompt { transition: none; }
+}

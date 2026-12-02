@@ -1,0 +1,86 @@
+# rooms/anki/compose.yaml — the Anki room: Anki, the flashcard program, in a
+# page. The house's own code (rooms/anki/app, the pages in rooms/anki/www)
+# run by the pinned official Python image; Anki itself is not in the image:
+# its official Linux build is handed in from your workstation, checked against the
+# SHA-256 in room.json and unpacked by init.sh into data/anki.app.
+#
+# A room in the main tunnel's namespace (network_mode: service:tunnel), on
+# port 8095 of the namespace; Caddy reaches it as spielhaus-tunnel:8095. The room needs
+# the internet for one thing: Anki's own sync with AnkiWeb, which so leaves
+# only through the VPN. Nothing else in the room fetches anything, and
+# nothing in the namespace can open a connection to the house's networks.
+# Every sibling in the namespace shares the loopback: ANKI_PASSWORD and
+# ANKI_API_KEY guard the room's port against them.
+#
+# Two processes run in the one container. The room's own program (the
+# image's Python, standard library only) serves the pages and keeps the
+# login. Anki's engine is the official build's own Python with Anki's own
+# library, started by the room's program as a second process; the two talk
+# over a socket pair that nothing else can open (app/engine, app/bridge).
+# Neither secret reaches the engine. Paths are relative to the repository
+# root. Runs as PUID:PGID with every capability dropped.
+#
+# The folders, each beside the room's own (a mount never lies inside a
+# folder a container can write):
+#   data/anki        the room's state: read-write. room.db (the login's
+#                    sessions and the room's switches), collection/ (Anki's
+#                    collection and its media), backups/ (Anki's own
+#                    backups), sync.json (the key AnkiWeb gave, mode 600),
+#                    uploads/ and exports/ (packages on their way in or out)
+#   data/anki.app    the unpacked, verified official build: read-only, so
+#                    nothing in the container can change what it runs
+#   data/anki.hand   where the operator hands the build's archive in. Only
+#                    init.sh on the host reads it; the container does not
+#                    get it.
+# ANKI_LANG: the language of Anki's own words (the answer buttons, the
+# statistics, the deck options), a code such as en or fr. ANKI_UPLOAD_MAX_MB:
+# the largest package the page may send for import (the Caddyfile holds the
+# coarse limit above it). The image has no download tool: the healthcheck
+# is one line of python3. init.sh restarts the container when the code's hash
+# or the unpacked build changed.
+services:
+  anki:
+    image: python:3.14.8-slim-trixie       # the AI room's pin: no new image
+    container_name: spielhaus-anki
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /app
+    # -B no byte-code files (the code is read-only), -E no PYTHON* variables,
+    # -s no user site directory
+    command: ["python3", "-B", "-E", "-s", "/app/main.py"]
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+    environment:
+      - TZ=${TZ}
+      - ANKI_DATA=/data
+      - ANKI_PASSWORD=${ANKI_PASSWORD}     # the page login; the room refuses to start when empty
+      - ANKI_API_KEY=${ANKI_API_KEY}       # bearer key for wire.sh and scripts
+      - ANKI_APP=/opt/anki
+      - ANKI_LANG=en
+      - ANKI_UPLOAD_MAX_MB=2048
+    volumes:
+      - ./data/anki:/data
+      - ./rooms/anki/app:/app:ro
+      - ./rooms/anki/www:/www:ro
+      - ./data/anki.app:/opt/anki:ro
+    # Anki's own temporary files go to data/anki/tmp (a package can be larger than this)
+    tmpfs:
+      - /tmp:size=64m,mode=1777,nosuid,nodev,noexec
+    mem_limit: 512m                        # room.json ram_mb
+    pids_limit: 512
+    stop_grace_period: 40s                 # the engine is asked to close the collection first
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer from 127.0.0.1:9999), then
+      # the room's own ping (200). Five tries, as the other rooms of the
+      # tunnel: heal restarts a room that is unhealthy in a healthy tunnel.
+      test: ["CMD", "python3", "-I", "-S", "-c", "import http.client as h, sys; c = h.HTTPConnection('127.0.0.1:9999', timeout=4); c.request('GET', '/'); c.getresponse(); d = h.HTTPConnection('127.0.0.1', 8095, timeout=4); d.request('GET', '/anki/ping'); sys.exit(0 if d.getresponse().status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s

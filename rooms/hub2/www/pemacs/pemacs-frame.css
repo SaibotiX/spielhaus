@@ -1,0 +1,237 @@
+/* rooms/hub2/www/pemacs/pemacs-frame.css — the frame of every window on the viewer page.
+   Kinds: docked (left, right, bottom), floating, anchored (beside an element), the layer, the phone's sheet below
+   700 px. z-order: docked 10, floats 12 up, the layer 1050, anchored 1100 up, drop zones 20000.
+   The one head div.hub-panel-head (span.hub-panel-title, tools, button.hub-panel-close 44 x 44), the window's line
+   p.hub-line, the tab strip div.hub-panel-tabstrip, the ghost and the join zones. Tops read --hub-top. */
+
+/* The toolbar above the panels: the vendored .toolbar (z-index 2) is a
+   stacking context of its own, so its menus (30000 inside it) count as 2
+   against the panels; raised to 1000, the toolbar and its menus stay above
+   every docked and floating window, below the anchored ones (1100) and the
+   drop zones (20000). */
+#mainContainer > .toolbar { z-index: 1000; }
+
+/* The frame of every kind. */
+section.hub-panel {
+  position: absolute; z-index: 10; box-sizing: border-box;
+  display: flex; flex-direction: column;
+  background-color: var(--toolbar-bg-color); color: var(--main-color);
+  border: 0 solid var(--separator-color, var(--field-border-color));
+  font-size: 15px; line-height: 1.4;
+}
+section.hub-panel[hidden] { display: none; }
+section.hub-panel:focus-visible { outline: 2px solid var(--focus-ring-color, var(--main-color)); outline-offset: -2px; }
+
+/* Docked: one window per edge; the dock variables size them. */
+section.hub-panel[data-hub-place="dock"] { top: var(--hub-top, var(--toolbar-height)); }
+section.hub-panel[data-hub-place="dock"][data-hub-edge="right"] {
+  bottom: 0; inset-inline-end: 0;
+  width: var(--hub-dock-right, 25vw); border-inline-start-width: 1px;
+}
+section.hub-panel[data-hub-place="dock"][data-hub-edge="left"] {
+  bottom: 0; inset-inline-start: 0;
+  width: var(--hub-dock-left, 25vw); border-inline-end-width: 1px;
+}
+section.hub-panel[data-hub-place="dock"][data-hub-edge="bottom"] {
+  top: auto; bottom: 0; height: var(--hub-dock-bottom, 30dvh); border-top-width: 1px;
+  inset-inline: var(--hub-dock-left, 0px) var(--hub-dock-right, 0px);
+}
+@media all and (min-width: 841px) {
+  #outerContainer.viewsManagerOpen section.hub-panel[data-hub-place="dock"][data-hub-edge="left"] {
+    inset-inline-start: var(--viewsManager-width, 0px);
+  }
+  #outerContainer.viewsManagerOpen section.hub-panel[data-hub-place="dock"][data-hub-edge="bottom"] {
+    inset-inline-start: calc(var(--viewsManager-width, 0px) + var(--hub-dock-left, 0px));
+  }
+}
+
+/* Floating: the box in px from the script, resized at its corner. */
+section.hub-panel[data-hub-place="float"] {
+  overflow: auto; resize: both; min-width: 280px; min-height: 200px;
+  border-width: 1px; border-radius: 6px; box-shadow: 0 4px 18px rgb(0 0 0 / 0.35);
+}
+
+/* Anchored: fixed to the window beside its anchor, the width from
+   the script, as high as its content up to the room below the measured top;
+   the popover's rounded corners and shadow. No handle, no Place select. */
+section.hub-panel[data-hub-place="anchored"] {
+  position: fixed; z-index: 1100; height: auto;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - var(--hub-top, var(--toolbar-height)) - 16px);
+  overflow: auto; overscroll-behavior: contain;
+  border-width: 1px; border-radius: 10px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+}
+
+/* The layer: no root; the mount itself is the window, a fixed box the
+   script writes over its cover's rectangle, above docked and floating
+   windows and below the anchored ones; no border, no shadow (the element's
+   own class paints it; touch-action is the element's too). */
+[data-hub-place="layer"] { position: fixed; z-index: 1050; box-sizing: border-box; margin: 0; }
+
+/* The one head (hubFrameKinds.head): the title is the drag area; then
+   the tools (a pane's buttons, the Place select, the Full or Half height
+   button of a sheet), and the close button last, 44 x 44, pushed to the end
+   when the title is empty. Every tool of it is a 44 px target. */
+div.hub-panel-head {
+  box-sizing: border-box; display: flex; flex: none; align-items: center; gap: 4px;
+  min-height: 44px; padding: 0 4px 0 12px;
+  border-bottom: 1px solid var(--separator-color, var(--field-border-color));
+}
+section.hub-panel > div.hub-panel-head { height: 44px; }
+.hub-panel-head > :is(button, select, input, a) { min-width: 44px; min-height: 44px; }
+span.hub-panel-title {
+  display: block; flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden;
+  font-size: 15px; font-weight: 600; line-height: 44px;
+  text-overflow: ellipsis; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+section.hub-panel[data-hub-place="dock"] span.hub-panel-title,
+section.hub-panel[data-hub-place="float"] span.hub-panel-title,
+section.hub-panel[data-hub-place="anchored"] span.hub-panel-title { cursor: move; touch-action: none; }
+.hub-panel .sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; border: 0; clip-path: inset(50%); white-space: nowrap;
+}
+select.hub-panel-place, button.hub-panel-height, button.hub-panel-close {
+  box-sizing: border-box; flex: none; min-width: 44px; min-height: 44px;
+  border: 1px solid var(--field-border-color); border-radius: 4px;
+  background-color: var(--field-bg-color); color: var(--main-color); font: inherit; font-size: 14px;
+}
+select.hub-panel-place { max-width: 9em; padding: 0 4px; }
+select.hub-panel-place[hidden], label.sr-only[hidden] { display: none; }
+button.hub-panel-height { display: none; padding: 0 8px; white-space: nowrap; }
+section.hub-panel[data-hub-place="sheet"] button.hub-panel-height:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; }
+section.hub-panel[data-hub-place="sheet"] select.hub-panel-place,
+section.hub-panel[data-hub-place="anchored"] select.hub-panel-place { display: none; }
+button.hub-panel-close { margin-inline-start: auto; font-size: 22px; line-height: 1; cursor: pointer; }
+select.hub-panel-place:focus-visible, button.hub-panel-height:focus-visible,
+button.hub-panel-close:focus-visible { outline: 2px solid var(--focus-ring-color, var(--main-color)); outline-offset: 1px; }
+button.hub-panel-height:hover, button.hub-panel-close:hover { background-color: var(--button-hover-color); }
+/* The strip of tabs: in the place of the title (which is hidden then);
+   the tabs keep their width and the strip scrolls sideways when they do not
+   fit; the head's room beside it stays the grip that moves the whole group. */
+span.hub-panel-title[hidden], div.hub-panel-tabstrip[hidden] { display: none; }
+div.hub-panel-head > div.hub-panel-tabstrip {
+  box-sizing: border-box; display: flex; flex: 0 1 auto; flex-wrap: nowrap; align-items: stretch; gap: 2px;
+  min-width: 0; height: 44px; margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden;
+}
+section.hub-panel[data-hub-place="dock"] div.hub-panel-head:has(> div.hub-panel-tabstrip),
+section.hub-panel[data-hub-place="float"] div.hub-panel-head:has(> div.hub-panel-tabstrip),
+section.hub-panel[data-hub-place="anchored"] div.hub-panel-head:has(> div.hub-panel-tabstrip) { cursor: move; touch-action: none; }
+.hub-panel-tabstrip > button.hub-panel-tab {
+  box-sizing: border-box; flex: 0 0 auto; min-width: 5em; max-width: 12em; min-height: 44px; height: 44px; margin: 0; padding: 0 10px;
+  overflow: hidden; border: 0; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0;
+  background-color: transparent; color: var(--main-color); font: inherit; font-size: 14px; line-height: 1.2;
+  text-overflow: ellipsis; white-space: nowrap; cursor: pointer; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.hub-panel-tabstrip > button.hub-panel-tab:hover { background-color: var(--button-hover-color); }
+.hub-panel-tabstrip > button.hub-panel-tab[aria-selected="true"] {
+  border-bottom-color: var(--focus-ring-color, var(--main-color)); font-weight: 700;
+}
+.hub-panel-tabstrip > button.hub-panel-tab:focus-visible { outline: 2px solid var(--focus-ring-color, var(--main-color)); outline-offset: -2px; }
+/* The tab being dragged out: a ghost at the pointer, written by the
+   script in the style properties left and top, above the zones; the group stays as it was
+   until the release. */
+div.hub-panel-ghost {
+  position: absolute; z-index: 20001; box-sizing: border-box; display: block; max-width: 12em; min-width: 5em; height: 44px;
+  margin: 0; padding: 0 10px; overflow: hidden; pointer-events: none;
+  border: 1px solid var(--separator-color, var(--field-border-color)); border-bottom: 3px solid var(--focus-ring-color, var(--main-color));
+  border-radius: 4px; background-color: var(--toolbar-bg-color); color: var(--main-color);
+  font-size: 14px; font-weight: 700; line-height: 40px; text-overflow: ellipsis; white-space: nowrap;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.4); opacity: 0.92;
+}
+div.hub-panel-body { flex: 1 1 auto; min-height: 0; padding: 8px; overflow: auto; overscroll-behavior: contain; }
+
+/* The one status line inside a window: p.hub-line, aria-live polite;
+   a refusal takes the status line's red border (pemacs-viewer.css .hub-status.refused). */
+p.hub-line {
+  box-sizing: border-box; margin: 8px 0 0; padding: 6px 8px;
+  border: 1px solid var(--separator-color, var(--field-border-color)); border-radius: 4px;
+  font-size: 14px; line-height: 1.4;
+}
+p.hub-line[hidden], p.hub-line:empty { display: none; }
+p.hub-line.hub-line-refused { border-color: rgb(197 0 66); border-width: 2px; }
+
+/* The handle: an 8 px strip on the inner edge of a docked window with a
+   24 px hit area (::before), dragged or moved with the arrow keys. */
+div.hub-panel-handle {
+  position: absolute; z-index: 1; box-sizing: border-box; touch-action: none;
+  background-color: var(--separator-color, var(--field-border-color));
+}
+div.hub-panel-handle::before { content: ""; position: absolute; }
+section.hub-panel:not([data-hub-place="dock"]) div.hub-panel-handle { display: none; }
+section.hub-panel[data-hub-edge="right"] div.hub-panel-handle,
+section.hub-panel[data-hub-edge="left"] div.hub-panel-handle { top: 0; bottom: 0; width: 8px; cursor: col-resize; }
+section.hub-panel[data-hub-edge="right"] div.hub-panel-handle { inset-inline-start: 0; }
+section.hub-panel[data-hub-edge="left"] div.hub-panel-handle { inset-inline-end: 0; }
+section.hub-panel[data-hub-edge="right"] div.hub-panel-handle::before,
+section.hub-panel[data-hub-edge="left"] div.hub-panel-handle::before { top: 0; bottom: 0; left: -8px; right: -8px; }
+section.hub-panel[data-hub-edge="bottom"] div.hub-panel-handle { top: 0; left: 0; right: 0; height: 8px; cursor: row-resize; }
+section.hub-panel[data-hub-edge="bottom"] div.hub-panel-handle::before { left: 0; right: 0; top: -8px; bottom: -8px; }
+div.hub-panel-handle:hover { background-color: var(--focus-ring-color, var(--main-color)); }
+div.hub-panel-handle:focus-visible {
+  outline: 2px solid var(--focus-ring-color, var(--main-color)); outline-offset: 2px;
+  background-color: var(--focus-ring-color, var(--main-color));
+}
+
+/* The drop zones shown while a head is dragged: 24 px strips of
+   #mainContainer below the measured top; the one under the pointer is
+   stronger. */
+div.hub-drop {
+  position: absolute; z-index: 20000; box-sizing: border-box;
+  background-color: color-mix(in srgb, var(--focus-ring-color, #0060df) 22%, transparent);
+  border: 2px dashed var(--focus-ring-color, #0060df);
+}
+div.hub-drop[data-hub-edge="left"] { top: var(--hub-top, var(--toolbar-height)); bottom: 0; left: 0; width: 24px; }
+div.hub-drop[data-hub-edge="right"] { top: var(--hub-top, var(--toolbar-height)); bottom: 0; right: 0; width: 24px; }
+div.hub-drop[data-hub-edge="bottom"] { left: 0; right: 0; bottom: 0; height: 24px; }
+/* The zone that joins a window to another: a box over the target's head,
+   its left, top, width and height written by the script. */
+div.hub-drop.hub-drop-join { border-radius: 6px; }
+div.hub-drop.is-near {
+  background-color: color-mix(in srgb, var(--focus-ring-color, #0060df) 55%, transparent);
+  border-style: solid;
+}
+
+/* The sheet: below 700 px every window is a bottom sheet, half or
+   full height in dvh, above the on-screen keyboard (--hub-kb), with the
+   safe-area padding; with two open, one tab each sits above the sheet (the
+   selected tab is underlined and bold). */
+section.hub-panel[data-hub-place="sheet"] {
+  position: fixed; inset-inline: 0; bottom: var(--hub-kb, 0px); border-top-width: 1px;
+  border-radius: 12px 12px 0 0; box-shadow: 0 -3px 14px rgb(0 0 0 / 0.3);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* The half sheet is as high as --hub-dock-bottom (half the window), so the
+   document above it ends where the sheet begins. */
+section.hub-panel[data-hub-sheet="half"] { height: var(--hub-dock-bottom, 50dvh); max-height: calc(100dvh - var(--hub-top, var(--toolbar-height)) - var(--hub-kb, 0px)); }
+section.hub-panel[data-hub-sheet="full"] { height: calc(100dvh - var(--hub-top, var(--toolbar-height)) - var(--hub-kb, 0px)); }
+/* The action row of a sheet (an element the window's content marks data-hub-sheet-actions)
+   stays at the sheet's bottom while its body scrolls. */
+section.hub-panel[data-hub-place="sheet"] [data-hub-sheet-actions] {
+  position: sticky; bottom: 0; z-index: 1;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background-color: var(--toolbar-bg-color);
+}
+div.hub-panel-tabs {
+  position: fixed; z-index: 11; inset-inline: 0;
+  bottom: calc(var(--hub-dock-bottom, 50dvh) + var(--hub-kb, 0px));
+  box-sizing: border-box; display: flex; background-color: var(--toolbar-bg-color);
+  border-top: 1px solid var(--separator-color, var(--field-border-color));
+}
+button.hub-panel-tab {
+  box-sizing: border-box; flex: 1 1 0; min-width: 44px; min-height: 44px; padding: 0 8px;
+  overflow: hidden; border: 0; border-bottom: 3px solid transparent;
+  background-color: transparent; color: var(--main-color); font: inherit; font-size: 14px;
+  text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+button.hub-panel-tab[aria-selected="true"] { border-bottom-color: var(--focus-ring-color, var(--main-color)); font-weight: 700; }
+button.hub-panel-tab:focus-visible { outline: 2px solid var(--focus-ring-color, var(--main-color)); outline-offset: -2px; }
+/* A full sheet with tabs starts below them, the tabs at the measured top. */
+#mainContainer:has(> div.hub-panel-tabs) section.hub-panel[data-hub-sheet="full"] { padding-top: 44px; }
+#mainContainer:has(section.hub-panel[data-hub-sheet="full"]) > div.hub-panel-tabs { top: var(--hub-top, var(--toolbar-height)); bottom: auto; }
+/* The tab bar (44 px) above half sheets: the document ends above it. */
+#mainContainer:has(> div.hub-panel-tabs) #viewerContainer:not(.pdfPresentationMode) {
+  bottom: calc(var(--hub-dock-bottom, 0px) + 44px);
+}

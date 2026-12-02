@@ -1,0 +1,7 @@
+The terminal widget, vendored unchanged from the npm registry (MIT licence, see LICENSE; addon-fit: LICENSE-addon-fit).
+Each archive's SHA-512 was compared with the registry's integrity value before unpacking.
+
+xterm.js, xterm.css   @xterm/xterm 6.0.0       https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz
+                      sha256 908e66e04af6c8dc6b00dd3b54de088e2e81e5ed866284fd6c2fb3c2d1c7a3f6
+addon-fit.js          @xterm/addon-fit 0.11.0  https://registry.npmjs.org/@xterm/addon-fit/-/addon-fit-0.11.0.tgz
+                      sha256 26003b4517a132b64e4ff228fd88a5fda3fff5e606c76093f6dcff772e9ecec0

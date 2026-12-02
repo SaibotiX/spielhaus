@@ -1,0 +1,17 @@
+{
+  "name": "files",
+  "title": "Files",
+  "description": "Your library as folders: upload, move, delete.",
+  "tier": 1,
+  "namespace": "plain",
+  "door": "documents",
+  "ports": { "copyparty": 3923 },
+  "ram_mb": 192,
+  "needs": [],
+  "links": [
+    { "title": "Files", "path": "/files/" }
+  ],
+  "rotate": { "env": ["FILES_PASSWORD"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/9001/copyparty/releases"
+}

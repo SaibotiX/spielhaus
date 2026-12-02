@@ -1,0 +1,48 @@
+# rooms/music/compose.yaml — the music room: Lidarr 3.1.0, the music store,
+# in the main tunnel's namespace. It picks albums,
+# hands them to the download clients the operator set up and imports them into
+# data/library/music with hardlinks. Paths are relative to the repository root.
+# Everything Lidarr reads at start comes from LIDARR__ variables (the prefix is
+# the application's name, never the room's; a MUSIC__ variable would be
+# ignored); the login itself is set by wire.sh (PUT /api/v1/config/host).
+# Never set LIDARR__APP__INSTANCENAME: Lidarr refuses a host-config save whose
+# instance name lacks "Lidarr", which would break wire.sh.
+services:
+  music:
+    image: ghcr.io/linuxserver/lidarr:3.1.0
+    container_name: spielhaus-music
+    restart: unless-stopped
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=002
+      - LIDARR__SERVER__URLBASE=/music
+      - LIDARR__SERVER__PORT=8686
+      - LIDARR__AUTH__APIKEY=${MUSIC_API_KEY}
+      - LIDARR__AUTH__METHOD=Forms              # one generated login, remembered per browser
+      - LIDARR__AUTH__REQUIRED=Enabled          # never DisabledForLocalAddresses: every sibling is "local"
+      - LIDARR__LOG__ANALYTICSENABLED=False     # telemetry off
+      - LIDARR__UPDATE__MECHANISM=Docker        # no in-app updater: the image tag is the version
+      - LIDARR__UPDATE__AUTOMATICALLY=False
+    volumes:
+      - ./data/music:/config
+      - ./data/library:/library                 # the whole library: hardlinks need one mount
+    mem_limit: 640m
+    pids_limit: 512
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, KILL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer), then Lidarr's unauthenticated ping
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:9999 && curl -fsS -o /dev/null http://127.0.0.1:8686/music/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s

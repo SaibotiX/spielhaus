@@ -1,0 +1,8 @@
+# rooms/music/Caddyfile — route for the music room (door: main).
+# Lidarr is configured with /music as its base path (LIDARR__SERVER__URLBASE),
+# so the prefix is passed through. The named matcher stops at the path
+# boundary on purpose (the room contract). No `log` directive.
+@music path /music /music/*
+handle @music {
+	reverse_proxy spielhaus-tunnel:8686
+}

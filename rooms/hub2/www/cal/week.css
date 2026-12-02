@@ -1,0 +1,235 @@
+/* rooms/hub2/www/cal/week.css — the calendar's look: the row of
+   Previous, Today, Next, the date field, the hours toggle and the search
+   field; the hour grid (the hour column, a heading with "+" per day, the
+   all-day band, one column of entries per day, the now line, the drag's
+   selection .g-sel and an entry's grip); the legend and the tool links;
+   the entry form with its Repeat fold and the choice of dates; the
+   calendars page, the import page and the search results; plus the few
+   shared pieces other pages may use (.sr-only, textarea, .field-error,
+   the edit fold .edit-block). The grid's entries are placed by the
+   fixed classes of /hub/cal/grid.css (generated from app/cal/weekgrid.py:
+   g-rows<R>, g-r<N>, g-l<N>, g-w<K> with g-x<I>); this sheet holds the
+   rest. From 800 px the week is the hour column and seven day columns;
+   below it the same grid scrolls sideways inside .week under a sticky
+   hour column (the page never scrolls sideways). Phone first: 44 px tap
+   targets. Colour tokens come from core/style.css; calendar colours
+   arrive as --cal-colour from /hub/cal/calendars.css, which this sheet
+   imports (a route renders it from the calendars table, never cached, so
+   it cannot be a file the shell links). No inline style. */
+
+@import url("/hub/cal/calendars.css");
+
+:root { --stripe: #eef1f5; }
+
+@media (prefers-color-scheme: dark) {
+  :root { --stripe: #22262b; }
+}
+
+/* --- shared pieces ------------------------------------------------------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+textarea { display: block; width: 100%; margin-top: 0.25rem; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--paper); font-weight: 400; }
+.field-error { margin: 0.2rem 0 0; color: var(--warm); font-size: 0.9rem; font-weight: 600; }
+[aria-invalid="true"] { border-color: var(--warm) !important; }
+
+/* The edit fold (pages.edit_block): a compact "Edit" row at the right end;
+   opened, a thin line separates the form from what is above. */
+details.edit-block { margin: 0.2rem 0 0.6rem; }
+details.edit-block > summary { display: flex; width: max-content; margin: 0 0 0 auto; gap: 0.4rem; min-height: 44px; padding: 0.3rem 0.8rem; list-style: none; font-size: 0.95rem; }
+details.edit-block > summary::-webkit-details-marker { display: none; }
+details.edit-block[open] { padding-top: 0.6rem; border-top: 1px solid var(--line); }
+details.edit-block[open] > summary { margin-bottom: 0.8rem; }
+
+/* --- the row above the grid ---------------------------------------------- */
+
+.weekbar { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; }
+.views { display: flex; gap: 0.4rem; margin: 0; }
+.views .button { flex: 1 1 0; min-width: 0; padding: 0.4rem 0.5rem; white-space: nowrap; }
+.views a[aria-current] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.weekrow { display: flex; align-items: center; gap: 0.4rem; }
+.picker { display: flex; flex: 1 1 auto; align-items: center; gap: 0.4rem; min-width: 0; margin: 0; }
+.picker label { flex: 1 1 auto; min-width: 0; }
+.picker input[type="date"] { margin-top: 0; min-width: 0; }
+.weekrow .hours-toggle { flex: none; padding: 0.4rem 0.6rem; font-size: 0.9rem; white-space: nowrap; }
+.searchbar { display: flex; align-items: center; gap: 0.4rem; min-width: 0; margin: 0; }
+.searchbar label { flex: 1 1 auto; min-width: 0; }
+.searchbar input[type="search"] { margin-top: 0; min-width: 0; width: 100%; }
+
+@media (min-width: 700px) {
+  .weekbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+  .views .button { flex: 0 0 auto; padding: 0.4rem 0.9rem; }
+  .picker label { flex: 0 1 auto; }
+  .searchbar { flex: 0 1 18rem; }
+}
+
+/* --- the hour grid ------------------------------------------------------- */
+/* A grid: the hour column and one column per day side by side, the
+   rows of each day being the quarter hours that grid.css sets. */
+.week { margin: 0 0 0.5rem; }
+.g-grid { display: grid; column-gap: 2px; align-items: start; }
+.g-n7 { grid-template-columns: 2.75rem repeat(7, minmax(0, 1fr)); }
+.g-col { display: contents; }
+.g-col:nth-child(2) > * { grid-column: 2; }
+.g-col:nth-child(3) > * { grid-column: 3; }
+.g-col:nth-child(4) > * { grid-column: 4; }
+.g-col:nth-child(5) > * { grid-column: 5; }
+.g-col:nth-child(6) > * { grid-column: 6; }
+.g-col:nth-child(7) > * { grid-column: 7; }
+.g-col:nth-child(8) > * { grid-column: 8; }
+.g-head { grid-row: 1; min-width: 0; }
+.g-band { grid-row: 2; }
+.g-day { grid-row: 3; }
+.g-overflow { grid-row: 4; }
+.g-hours { grid-row: 3; grid-column: 1; }
+.g-corner { grid-row: 1 / 3; grid-column: 1; align-self: stretch; }
+
+.g-head h2 { display: flex; align-items: center; justify-content: space-between; gap: 0.2rem; margin: 0 0 0.2rem; font-size: 0.85rem; font-weight: 600; }
+.g-head .dayhead { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.g-head .dayhead[aria-current] { color: var(--accent); font-weight: 700; }
+.g-head .addon { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 0.5rem; color: var(--accent); font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+
+/* The all-day band above a column; the rest folded under "+N more". */
+.g-band { margin: 0 0 2px; padding: 0; list-style: none; font-size: 0.75rem; }
+.g-band ul { margin: 0; padding: 0; list-style: none; }
+.g-band li { margin-bottom: 1px; border-left: 4px solid var(--cal-colour, var(--line)); border-radius: 0.2rem; background: var(--soft); overflow-wrap: anywhere; }
+/* The calendar's light tint, as on a timed entry (.g-item below). */
+.g-band li { background: color-mix(in srgb, var(--cal-colour, var(--line)) 16%, var(--paper)); }
+.g-band .g-bandlink { display: block; padding: 0.15rem 0.3rem; color: var(--ink); text-decoration: none; }
+.g-band .g-bandlink:hover .g-title, .g-band .g-bandlink:focus .g-title { text-decoration: underline; }
+.g-band .g-words { color: var(--muted); }
+.g-band .g-bandmore { border-left-color: var(--line); background: transparent; }
+.g-band .g-bandmore details { margin: 0; }
+.g-band .g-bandmore summary { justify-content: flex-start; width: 100%; min-height: 2rem; padding: 0.1rem 0.3rem; border: 0; background: transparent; color: var(--accent); font-size: 0.75rem; }
+
+/* The hour column and the day column: hour lines are a repeating
+   background (one per four rows), quarter lines fainter. */
+.g-hours { display: grid; color: var(--muted); font-size: 0.7rem; line-height: 1; text-align: right; }
+.g-hours span { align-self: start; padding-right: 0.25rem; }
+.g-day { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); position: relative; min-width: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; background-image: repeating-linear-gradient(to bottom, var(--line) 0, var(--line) 1px, transparent 1px, transparent calc(var(--g-row, 0.75rem) * 4)), repeating-linear-gradient(to bottom, var(--stripe) 0, var(--stripe) 1px, transparent 1px, transparent var(--g-row, 0.75rem)); border-right: 1px solid var(--line); cursor: cell; }
+.g-day.today { background-color: var(--now-bg); }
+.g-now { grid-column: 1 / -1; align-self: start; height: 0; margin-top: -1px; border-top: 2px solid var(--accent); z-index: 3; pointer-events: none; }
+ul.g-overflow { margin: 0.2rem 0 0; padding: 0; list-style: none; font-size: 0.75rem; }
+ul.g-overflow li { margin: 0 0 1px; }
+ul.g-overflow a { display: flex; align-items: center; min-height: 2rem; padding: 0 0.3rem; border-left: 4px solid var(--cal-colour, var(--line)); background: var(--soft); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+ul.g-overflow a { background: color-mix(in srgb, var(--cal-colour, var(--line)) 16%, var(--paper)); }
+
+/* An entry: one link, its calendar's colour on its left edge and as a
+   light tint (the first background line is for a browser without
+   color-mix). */
+.g-item { display: flex; flex-direction: column; position: relative; z-index: 1; min-width: 0; min-height: 0; margin: 0 1px 1px 0; padding: 0.05rem 0.25rem 0.05rem 0.3rem; overflow: hidden; border-left: 4px solid var(--cal-colour, var(--line)); border-radius: 0.25rem; color: var(--ink); font-size: 0.75rem; line-height: 1.2; overflow-wrap: anywhere; text-decoration: none; cursor: pointer; -webkit-touch-callout: none; }
+.g-item {
+  background: var(--soft);
+  background: color-mix(in srgb, var(--cal-colour, var(--line)) 16%, var(--paper));
+}
+.g-item:hover, .g-item:focus-visible { z-index: 4; outline: 2px solid var(--accent); outline-offset: -2px; }
+.g-item:hover .g-title, .g-item:focus .g-title { text-decoration: underline; }
+/* The title first, then the time and the place, one under the other. */
+.g-item .g-title { order: -1; font-weight: 600; }
+.g-item .g-time { color: var(--muted); font-size: 0.7rem; white-space: nowrap; }
+.g-item .g-place { color: var(--muted); }
+.g-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A short entry (up to 45 minutes) has room for one line. */
+.g-item.g-l1 > span, .g-item.g-l2 > span, .g-item.g-l3 > span { white-space: nowrap; }
+/* The grip at an entry's foot: dragged, it changes the end. */
+.g-item > .g-grip { position: absolute; right: 0; bottom: 0; left: 0; height: 0.6rem; cursor: ns-resize; }
+.g-item > .g-grip::after { content: ""; position: absolute; bottom: 0.15rem; left: 50%; width: 1.2rem; margin-left: -0.6rem; border-bottom: 2px solid var(--muted); opacity: 0.5; }
+/* Cut at the edge of the visible hours: a dotted edge. */
+.g-item.cut-start { border-top: 2px dotted var(--muted); }
+.g-item.cut-end { border-bottom: 2px dotted var(--muted); }
+/* The entry being dragged fades while the selection shows where it goes. */
+.g-item.g-moving { opacity: 0.35; }
+/* The drag's selection: one div in a day column, placed by the classes
+   g-r<N> g-l<M> g-w1 g-x0; it never takes the pointer. */
+.g-sel { z-index: 5; pointer-events: none; border: 2px dashed var(--accent); border-radius: 0.25rem; background: var(--now-bg); }
+
+/* Below 800 px the week keeps its grid and scrolls sideways inside .week:
+   the hour column stays at the left, the seven days are at least 6.5rem
+   wide, rows of 1rem. */
+@media (max-width: 799.98px) {
+  .week { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .g-n7 { grid-template-columns: 2.75rem repeat(7, minmax(6.5rem, 1fr)); min-width: calc(2.75rem + 7 * 6.5rem + 7 * 2px); --g-row: 1rem; }
+  .g-n7 > .g-hours, .g-n7 > .g-corner { position: sticky; left: 0; z-index: 2; background: var(--paper); }
+  .g-item > .g-grip { height: 0.9rem; }
+}
+
+/* From 800 px the week uses the full width. Its rows are low there, so
+   the title has priority in an entry: no line shrinks, the title keeps
+   its full height, and a further line (the time, the place) that does
+   not fit whole wraps into a second column, which lies outside the box
+   and is clipped (the column gap keeps it out of the right padding). A
+   quarter-hour entry is one tight line; one of 45 minutes gives its
+   title two lines. Below 800 px the entries stay as they were. */
+@media (min-width: 800px) {
+  body.page-cal main { max-width: 100rem; }
+  .g-item { flex-flow: column wrap; align-content: flex-start; column-gap: 0.6rem; }
+  .g-item > span:not(.g-grip) { flex: none; width: 100%; }
+  .g-item.g-l1 { padding-top: 0; padding-bottom: 0; line-height: 1; }
+  .g-item.g-l3 > .g-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; }
+}
+
+/* --- the legend and the tools -------------------------------------------- */
+
+.legend { margin: 0.75rem 0 0; }
+.legend ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.9rem; }
+.legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend .dot, .cl-row .dot, .cal-hit .dot { background: var(--cal-colour, var(--line)); }
+.week-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0 0; }
+
+/* --- the entry form and an entry's page ---------------------------------- */
+
+form.entry-form { display: grid; gap: 0.9rem; max-width: 34rem; }
+.entry-field { margin: 0; }
+.entry-whole { width: max-content; }
+/* "Whole day" ticked: From and To are not needed (where :has() works). */
+form.entry-form:has(input[name="all_day"]:checked) .entry-times { display: none; }
+details.entry-repeat { margin: 0; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: 0.6rem; }
+details.entry-repeat > summary { justify-content: flex-start; width: 100%; font-weight: 600; }
+details.entry-repeat[open] { display: grid; gap: 0.7rem; }
+.entry-days, .entry-scope { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin: 0; }
+.entry-days label.check, .entry-scope label.check { min-height: 44px; }
+.entry-errors ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+.entry-errors a { color: inherit; }
+.entry-delete { display: grid; gap: 0.6rem; max-width: 34rem; margin: 1.5rem 0 0; }
+.entry-back { margin: 1rem 0 0; }
+
+/* --- the calendars page -------------------------------------------------- */
+
+.cl-list { margin: 0 0 1rem; padding: 0; list-style: none; }
+.cl-row { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.cl-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; min-height: 44px; }
+.cl-line .title { overflow-wrap: anywhere; }
+.cl-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.3rem 0; }
+.cl-inline { margin: 0; }
+.cl-form { display: grid; gap: 0.7rem; margin: 0; }
+label.cl-colour input[type="color"] { width: 6rem; padding: 0.2rem; }
+.cl-delete { margin-top: 1rem; padding: 0.7rem; border: 1px solid var(--warm); border-radius: 0.5rem; background: var(--warm-bg); }
+.cl-delete p { margin: 0; }
+.cl-add { margin-top: 0.5rem; padding: 0.9rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--soft); }
+.cl-add h2 { margin: 0; font-size: 1rem; }
+
+/* --- the import page and the search -------------------------------------- */
+
+form.cal-import { display: grid; gap: 0.7rem; max-width: 34rem; margin: 0 0 1rem; }
+.cal-format pre { overflow-x: auto; padding: 0.5rem; border-radius: 0.4rem; background: var(--soft); font-size: 0.8rem; }
+.cal-refused { padding-left: 1.2rem; }
+.cal-hits { margin: 0; padding: 0; list-style: none; }
+.cal-hit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+
+/* On paper: no controls; the grid as it is. */
+@media print {
+  .weekbar, .g-head .addon, .week-tools, .g-grip { display: none !important; }
+  .g-now { display: none; }
+  .g-day { background-color: transparent; }
+  .g-col { break-inside: avoid; }
+}

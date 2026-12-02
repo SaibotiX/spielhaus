@@ -1,0 +1,8 @@
+# rooms/series/Caddyfile — route for the series room (door: main).
+# Sonarr is configured with /series as its base path (SONARR__SERVER__URLBASE),
+# so the prefix is passed through. The named matcher stops at the path
+# boundary (the room contract). No `log` directive.
+@series path /series /series/*
+handle @series {
+	reverse_proxy spielhaus-tunnel:8989
+}

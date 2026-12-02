@@ -1,0 +1,15 @@
+{
+  "name": "calendar",
+  "title": "Calendar",
+  "description": "Calendars, reminder lists and contacts for your CalDAV and CardDAV clients; the butler reads and adds to them. Not a page to visit.",
+  "tier": 2,
+  "namespace": "plain",
+  "door": "main",
+  "ports": { "radicale": 5232 },
+  "ram_mb": 64,
+  "needs": [],
+  "links": [],
+  "rotate": { "env": ["CALENDAR_PASSWORD"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/Kozea/Radicale/releases"
+}

@@ -1,0 +1,7 @@
+# rooms/indexers/Caddyfile — route for the indexers room (door: main).
+# Prowlarr is configured with /indexers as its URL base, so the prefix is
+# passed through.
+@indexers path /indexers /indexers/*
+handle @indexers {
+	reverse_proxy spielhaus-tunnel:9696
+}

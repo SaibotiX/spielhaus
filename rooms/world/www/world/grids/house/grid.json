@@ -1,0 +1,65 @@
+{
+  "title": "Your house",
+  "rows": [
+    "###########",
+    "#.B.....T.#",
+    "#.@.......#",
+    "#...rrrr..#",
+    "#...rrrr..#",
+    "#.........#",
+    "#....i....#",
+    "#####D#####"
+  ],
+  "legend": {
+    "#": {
+      "ground": [
+        "wall"
+      ],
+      "solid": true
+    },
+    ".": {
+      "ground": [
+        "floor"
+      ]
+    },
+    "r": {
+      "ground": [
+        "floor",
+        "rug"
+      ]
+    },
+    "B": {
+      "ground": [
+        "floor"
+      ],
+      "thing": "bed"
+    },
+    "T": {
+      "ground": [
+        "floor"
+      ],
+      "thing": "table"
+    },
+    "@": {
+      "ground": [
+        "floor"
+      ],
+      "spawn": "bed"
+    },
+    "i": {
+      "ground": [
+        "floor"
+      ],
+      "spawn": "inside"
+    },
+    "D": {
+      "ground": [
+        "doorway"
+      ],
+      "door": {
+        "grid": "oasis",
+        "spawn": "porch"
+      }
+    }
+  }
+}

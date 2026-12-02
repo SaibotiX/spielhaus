@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rooms/watch/seed/network.xml — Jellyfin's network settings, copied by
+     init.sh to data/watch/config/network.xml before the first start (the
+     official image reads its config from /config/config):
+     base path /watch; remote access on (the tailnet is the door); no UPnP,
+     no discovery broadcast, no IPv6; Caddy's /32 is the only trusted proxy;
+     the tailnet and the bridge count as the local network. -->
+<NetworkConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <BaseUrl>/watch</BaseUrl>
+  <EnableHttps>false</EnableHttps>
+  <RequireHttps>false</RequireHttps>
+  <InternalHttpPort>8096</InternalHttpPort>
+  <EnableRemoteAccess>true</EnableRemoteAccess>
+  <EnableUPnP>false</EnableUPnP>
+  <AutoDiscovery>false</AutoDiscovery>
+  <EnableIPv4>true</EnableIPv4>
+  <EnableIPv6>false</EnableIPv6>
+  <KnownProxies>
+    <string>172.29.1.2</string>
+  </KnownProxies>
+  <LocalNetworkSubnets>
+    <string>100.64.0.0/10</string>
+    <string>172.29.1.0/24</string>
+  </LocalNetworkSubnets>
+</NetworkConfiguration>

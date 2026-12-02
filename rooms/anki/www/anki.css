@@ -1,0 +1,211 @@
+/* rooms/anki/www/anki.css — the Anki room's one style sheet: the bar, the screens (decks, study,
+   notes, browser, sync, files) and the small sheets over them. Laid out for a phone first (44 px
+   targets, 16 px fields); light or dark as the device is. Every class name starts with `ak-`.
+   The colours of what is due are Anki's own: new blue, learning red, to review green. */
+
+:root {
+    --bg: #f4f4f2;
+    --panel: #ffffff;
+    --ink: #1d1d1f;
+    --soft: #6b6b70;
+    --line: #dcdcd8;
+    --accent: #2f6bec;
+    --accent-ink: #ffffff;
+    --new: #2f6bec;
+    --learn: #d2452f;
+    --review: #2e8b3d;
+    --danger: #c9302c;
+    --warn: #9a5b00;
+    --shade: rgba(0, 0, 0, 0.45);
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #1c1c1e;
+        --panel: #2a2a2d;
+        --ink: #f0f0f2;
+        --soft: #a0a0a8;
+        --line: #3c3c40;
+        --accent: #5b8ff5;
+        --accent-ink: #0d0d0f;
+        --new: #7aa7ff;
+        --learn: #ff8672;
+        --review: #6fcf80;
+        --danger: #ff6b66;
+        --warn: #f0b34d;
+        --shade: rgba(0, 0, 0, 0.6);
+    }
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    -webkit-text-size-adjust: 100%;
+}
+
+[hidden] { display: none !important; }
+
+/* --- the plain pages: login, an error ------------------------------------------------------- */
+.ak-plain { display: flex; align-items: flex-start; justify-content: center; padding: 8vh 16px; }
+.ak-sheet { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+.ak-title { margin: 0 0 16px; font-size: 22px; }
+.ak-form { display: flex; flex-direction: column; gap: 10px; }
+.ak-error { color: var(--danger); margin: 12px 0; }
+.ak-muted { color: var(--soft); }
+.ak-warn { color: var(--warn); }
+.ak-link { color: var(--accent); }
+.ak-log { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 60vh; overflow: auto; }
+
+/* --- buttons and fields ----------------------------------------------------------------------- */
+.ak-button, .ak-quiet, .ak-input, .ak-select, .ak-textarea { font: inherit; color: inherit; }
+.ak-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 16px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; text-decoration: none;
+}
+.ak-button:hover { border-color: var(--soft); }
+.ak-button:disabled { opacity: 0.5; cursor: default; }
+.ak-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.ak-danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+.ak-quiet { min-height: 36px; padding: 4px 10px; background: none; border: 0; border-radius: 8px; color: var(--soft); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.ak-quiet:hover { color: var(--ink); background: var(--line); }
+.ak-input, .ak-select, .ak-textarea, .ak-form input {
+    width: 100%; min-height: 44px; padding: 8px 10px; font-size: 16px; background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px;
+}
+.ak-textarea { min-height: 72px; resize: vertical; font-family: inherit; line-height: 1.4; }
+.ak-label { display: block; margin: 0 0 4px; font-size: 14px; color: var(--soft); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* --- the shell: the bar on top, the middle ----------------------------------------------------- */
+.ak-app { display: flex; flex-direction: column; }
+.ak-bar { display: flex; align-items: center; gap: 4px; padding: 4px 8px; padding-top: max(4px, env(safe-area-inset-top)); background: var(--panel); border-bottom: 1px solid var(--line); }
+.ak-nav { display: flex; gap: 2px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+.ak-tab { padding: 10px 12px; border-radius: 8px; color: var(--soft); text-decoration: none; white-space: nowrap; }
+.ak-tab:hover { color: var(--ink); }
+.ak-here { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 8px 8px 0 0; }
+.ak-out { margin: 0; }
+.ak-main { flex: 1; min-height: 0; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px; overflow-y: auto; }
+.ak-wide { max-width: 1200px; }
+.ak-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 4px; }
+.ak-pad { padding: 16px; }
+.ak-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.ak-grow { flex: 1; min-width: 12ch; }
+.ak-head { margin: 22px 0 8px; font-size: 18px; }
+.ak-head:first-child { margin-top: 0; }
+.ak-text { margin: 8px 0; max-width: 70ch; }
+.ak-tag { margin-left: 8px; padding: 1px 6px; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--soft); }
+.ak-news {
+    position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30;
+    max-width: min(92vw, 640px); margin: 0; padding: 10px 16px; background: var(--ink); color: var(--bg); border-radius: 10px;
+}
+.ak-news.ak-bad { background: var(--danger); color: #fff; }
+
+/* --- the decks ---------------------------------------------------------------------------------- */
+.ak-deck { display: grid; grid-template-columns: 32px 1fr 3.2em 3.2em 3.2em 40px; align-items: center; min-height: 44px; border-radius: 8px; }
+.ak-deck:hover { background: var(--bg); }
+.ak-deck-head { min-height: 30px; font-size: 13px; color: var(--soft); }
+.ak-deck-head:hover { background: none; }
+.ak-deck-head .ak-count { color: var(--soft); font-weight: 400; }
+.ak-deck-name { color: var(--ink); text-decoration: none; padding: 10px 4px; overflow-wrap: anywhere; }
+a.ak-deck-name:hover { text-decoration: underline; }
+.ak-deck[data-depth="1"] .ak-fold { margin-left: 14px; } .ak-deck[data-depth="1"] { grid-template-columns: 46px 1fr 3.2em 3.2em 3.2em 40px; }
+.ak-deck[data-depth="2"] .ak-fold { margin-left: 28px; } .ak-deck[data-depth="2"] { grid-template-columns: 60px 1fr 3.2em 3.2em 3.2em 40px; }
+.ak-deck[data-depth="3"] .ak-fold { margin-left: 42px; } .ak-deck[data-depth="3"] { grid-template-columns: 74px 1fr 3.2em 3.2em 3.2em 40px; }
+.ak-deck[data-depth="4"] .ak-fold { margin-left: 56px; } .ak-deck[data-depth="4"] { grid-template-columns: 88px 1fr 3.2em 3.2em 3.2em 40px; }
+.ak-deck[data-depth="5"] .ak-fold, .ak-deck[data-depth="6"] .ak-fold, .ak-deck[data-depth="7"] .ak-fold, .ak-deck[data-depth="8"] .ak-fold { margin-left: 70px; }
+.ak-deck[data-depth="5"], .ak-deck[data-depth="6"], .ak-deck[data-depth="7"], .ak-deck[data-depth="8"] { grid-template-columns: 102px 1fr 3.2em 3.2em 3.2em 40px; }
+.ak-fold, .ak-more { width: 32px; height: 36px; background: none; border: 0; border-radius: 8px; color: var(--soft); font: inherit; cursor: pointer; }
+.ak-fold:hover, .ak-more:hover { background: var(--line); color: var(--ink); }
+.ak-leaf { visibility: hidden; }
+.ak-more { width: 36px; font-size: 20px; line-height: 1; }
+.ak-count { text-align: right; padding-right: 8px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.ak-new { color: var(--new); } .ak-learn { color: var(--learn); } .ak-review { color: var(--review); }
+.ak-count.ak-none { color: var(--line); font-weight: 400; }
+.ak-studied { margin: 14px 4px 0; color: var(--soft); text-align: center; }
+
+/* --- studying ------------------------------------------------------------------------------------ */
+.ak-main.ak-study { display: flex; flex-direction: column; max-width: 1000px; padding: 0; overflow: hidden; }
+.ak-focus { position: absolute; width: 0; height: 0; outline: none; }
+.ak-study-top { display: flex; align-items: center; gap: 4px; padding: 2px 8px; min-height: 40px; }
+.ak-study-deck { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); padding: 0 6px; }
+.ak-study-counts { display: flex; gap: 2px; }
+.ak-study-counts .ak-count { padding: 0 5px; }
+.ak-active { text-decoration: underline; text-underline-offset: 3px; }
+.ak-study-stage { flex: 1; min-height: 0; display: flex; background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.ak-card { flex: 1; width: 100%; border: 0; background: transparent; }
+.ak-study-bottom { display: flex; gap: 8px; justify-content: center; padding: 10px 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.ak-show { min-width: min(100%, 320px); min-height: 52px; }
+.ak-ease { flex: 1; max-width: 170px; min-height: 56px; flex-direction: column; gap: 0; padding: 4px 6px; font-weight: 600; }
+.ak-ease-due { font-size: 12px; font-weight: 400; color: var(--soft); }
+.ak-again { border-color: var(--learn); color: var(--learn); }
+.ak-hard { border-color: var(--soft); }
+.ak-good { border-color: var(--review); color: var(--review); }
+.ak-easy { border-color: var(--new); color: var(--new); }
+.ak-hint { margin: 6px 12px 0; text-align: center; font-size: 14px; }
+.ak-done { flex: 1; padding: 28px 20px; text-align: center; overflow-y: auto; }
+.ak-done-title { font-size: 20px; margin: 0 0 14px; }
+
+/* --- notes: adding and editing --------------------------------------------------------------- */
+.ak-split { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 900px) { .ak-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.ak-field { margin: 0 0 12px; }
+.ak-field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ak-preview { height: 46vh; min-height: 260px; display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.ak-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* --- the browser --------------------------------------------------------------------------------- */
+.ak-search { display: flex; gap: 8px; margin: 0 0 10px; }
+.ak-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ak-table th { text-align: left; font-weight: 600; color: var(--soft); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ak-table td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.ak-table tr.ak-picked td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.ak-table tbody tr { cursor: pointer; }
+.ak-table td:first-child, .ak-table th:first-child { width: 36px; }
+.ak-check { width: 20px; height: 20px; }
+.ak-mark-1 td { box-shadow: inset 3px 0 0 #b08900; } .ak-mark-2 td { color: var(--soft); background: color-mix(in srgb, #e6c700 12%, transparent); }
+.ak-mark-3 td { box-shadow: inset 3px 0 0 #ef4444; } .ak-mark-4 td { box-shadow: inset 3px 0 0 #fb923c; }
+.ak-mark-5 td { box-shadow: inset 3px 0 0 #4ade80; } .ak-mark-6 td { box-shadow: inset 3px 0 0 #3b82f6; }
+.ak-mark-7 td { box-shadow: inset 3px 0 0 #e879f9; } .ak-mark-8 td { box-shadow: inset 3px 0 0 #2dd4bf; }
+.ak-mark-9 td { box-shadow: inset 3px 0 0 #a855f7; } .ak-mark-10 td { color: var(--soft); }
+.ak-scroll { overflow-x: auto; }
+
+/* --- Anki's own pages, in a frame ---------------------------------------------------------- */
+.ak-main.ak-hosted { display: flex; flex-direction: column; max-width: none; padding: 0; overflow: hidden; }
+.ak-hosted-frame { flex: 1; width: 100%; border: 0; background: var(--panel); }
+
+/* --- lists (backups) ------------------------------------------------------------------------------- */
+.ak-list { list-style: none; margin: 0; padding: 0; }
+.ak-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ak-option { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0; }
+.ak-option input { margin-top: 4px; width: 20px; height: 20px; flex: none; }
+
+/* --- the sheets over a screen: a question, a text to type, a job's progress, a menu ----------- */
+.ak-dialog { width: min(92vw, 480px); padding: 20px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; }
+.ak-dialog::backdrop { background: var(--shade); }
+.ak-dialog-title { margin: 0 0 10px; font-size: 18px; }
+.ak-dialog-text { margin: 0 0 14px; overflow-wrap: anywhere; }
+.ak-dialog-form { margin: 0 0 14px; }
+.ak-dialog-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ak-progress { width: 100%; height: 10px; margin: 0 0 14px; accent-color: var(--accent); }
+.ak-menu { position: fixed; z-index: 40; min-width: 220px; max-width: 92vw; max-height: 80vh; overflow-y: auto; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px var(--shade); }
+.ak-menu-item { display: block; width: 100%; min-height: 40px; padding: 8px 12px; text-align: left; background: none; border: 0; border-radius: 8px; font: inherit; color: var(--ink); cursor: pointer; }
+.ak-menu-item:hover { background: var(--bg); }
+.ak-menu-line { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+
+.ak-table td:nth-child(2) { min-width: 12ch; width: 46%; }
+.ak-look { width: min(94vw, 760px); }
+
+@media (max-width: 520px) {
+    .ak-main { padding: 10px; }
+    .ak-tab { padding: 10px 7px; font-size: 15px; }
+    .ak-out .ak-quiet { padding: 4px 6px; font-size: 14px; }
+    .ak-hint { font-size: 13px; margin-top: 4px; }
+    .ak-deck { grid-template-columns: 28px 1fr 2.6em 2.6em 2.6em 36px; }
+    .ak-ease-name { font-size: 15px; }
+}

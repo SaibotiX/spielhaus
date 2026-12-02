@@ -1,0 +1,30 @@
+/* rooms/world/www/radio/radio.css — the radio's window: what is on, the
+   sliders, the order and the lists of the house's music. The radio brings
+   its own style sheet (radio/panel.js fetches it), so that the game's sheet
+   knows nothing of it; buttons, fields and the window itself are the game's
+   (world.css); the one rule here that is not the radio's alone is how a
+   button or a field looks that cannot be used. Every class of the radio
+   starts with wd-radio-. */
+
+.wd-radio-title { margin: 6px 0 0; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.wd-radio-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 8px; }
+.wd-radio-time { flex: none; min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; color: var(--wd-soft); }
+.wd-radio-slider { flex: 1; min-width: 90px; height: 44px; margin: 0; accent-color: var(--wd-accent); }
+.wd-radio-loud { flex: none; color: var(--wd-soft); }
+.wd-radio-by { margin: 2px 0 0; overflow-wrap: anywhere; }
+.wd-radio-wish { flex: 1; width: auto; min-width: 150px; margin-top: 0; }
+.wd-radio-wished { margin: 10px 0 2px; font-weight: 600; overflow-wrap: anywhere; }
+.wd-button:disabled, .wd-field:disabled { opacity: 0.5; cursor: default; }
+
+.wd-radio-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.wd-radio-list > li { border-top: 1px solid #e6dcc6; }
+.wd-radio-list > .wd-muted { padding: 10px 2px; }
+.wd-radio-album { padding: 14px 2px 4px; font-weight: 700; color: var(--wd-soft); }
+.wd-radio-row {
+  display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 44px;
+  box-sizing: border-box; padding: 6px 2px; cursor: pointer; text-align: left;
+  font: inherit; color: var(--wd-ink); background: transparent; border: 0;
+}
+.wd-radio-row:active { background: #ffe9d6; }
+.wd-radio-row-text { overflow-wrap: anywhere; }
+.wd-radio-on .wd-radio-row-text { font-weight: 700; color: var(--wd-accent); }

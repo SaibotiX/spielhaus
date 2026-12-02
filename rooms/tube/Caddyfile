@@ -1,0 +1,11 @@
+# rooms/tube/Caddyfile — route for the tube room (door: documents, :8444).
+# MeTube is told its prefix (URL_PREFIX=/tube/), so the prefix is passed
+# through; its live updates are a WebSocket, which reverse_proxy
+# carries by default. `/tube` without the slash is redirected to `/tube/`.
+# MeTube has no login: the door's identity gate and the Fetch-Metadata rule of
+# the server platform's hallway are its protection. No `log` directive.
+@tube path /tube /tube/*
+handle @tube {
+	redir /tube /tube/
+	reverse_proxy spielhaus-tunnel:8081
+}

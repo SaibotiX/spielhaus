@@ -1,0 +1,14 @@
+# rooms/world/Caddyfile — route for the World room (door: documents, as
+# room.json says: the room reads books that came from the internet and shows
+# words and sentences from them). The room is its own base path (/world), so
+# the prefix is passed through. Nothing is uploaded here: the request_body
+# fence is the coarse second limit behind the room's own (a login form, a
+# small JSON body). The room sends its own Content-Security-Policy and
+# nosniff. No `log` directive.
+@world path /world /world/*
+handle @world {
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy spielhaus-world:8094
+}

@@ -1,0 +1,53 @@
+/* rooms/swarm/www/swarm.css — the Swarm room's one style sheet: a quiet dark
+   page of tables and numbers. Every class begins with sw-. */
+:root { color-scheme: dark; --bg: #14171c; --card: #1c2028; --line: #2c323d; --ink: #e6e8ec; --dim: #9aa3b2;
+  --main: #6ea8fe; --ok: #5fbf8a; --warn: #f0b24a; --bad: #ef6b6b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+h1, h2, h3 { font-weight: 600; margin: 1.4em 0 0.5em; }
+h2 { font-size: 1.05rem; } h3 { font-size: 0.95rem; color: var(--dim); }
+.sw-root, .sw-sheet { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
+.sw-sheet { max-width: 420px; padding-top: 12vh; }
+.sw-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding-top: 14px; }
+.sw-title { font-size: 1.3rem; margin: 0; }
+.sw-line { color: var(--dim); margin: 0; flex: 1; }
+.sw-line.sw-warn { color: var(--warn); }
+.sw-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 12px; overflow-x: auto; }
+.sw-tab { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dim); padding: 8px 14px;
+  font: inherit; cursor: pointer; }
+.sw-tab.sw-on { color: var(--ink); border-bottom-color: var(--main); }
+.sw-panel { padding-top: 14px; }
+.sw-button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 12px; font: inherit; cursor: pointer; }
+.sw-button.sw-main { background: var(--main); border-color: var(--main); color: #0b1020; }
+.sw-buttons, .sw-form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+.sw-form-col { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin: 10px 0; }
+.sw-form { display: flex; flex-direction: column; gap: 8px; }
+input, select, textarea { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 8px; font: inherit; }
+.sw-search { flex: 1; min-width: 220px; } .sw-short { width: 5.5em; } .sw-area { width: min(100%, 520px); }
+.sw-lead { font-size: 1.05rem; margin: 4px 0; } .sw-lead.sw-held { color: var(--warn); }
+.sw-note { color: var(--dim); } .sw-error { color: var(--bad); }
+.sw-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 10px 0; }
+.sw-fact { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  display: flex; flex-direction: column; }
+.sw-fact-name, .sw-fact-note { color: var(--dim); font-size: 0.82rem; } .sw-fact-value { font-size: 1.15rem; }
+.sw-meter { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.sw-meter progress { width: min(100%, 420px); height: 12px; accent-color: var(--main); }
+.sw-sparks { display: flex; gap: 14px; flex-wrap: wrap; }
+.sw-sparks figure { margin: 0; } .sw-sparks figcaption { color: var(--dim); font-size: 0.8rem; }
+.sw-spark { width: 220px; height: 44px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.sw-spark-line { fill: none; stroke: var(--main); stroke-width: 1.5; }
+.sw-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; display: block; overflow-x: auto; }
+.sw-table th, .sw-table td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line);
+  vertical-align: top; }
+.sw-table th { color: var(--dim); font-weight: 500; white-space: nowrap; }
+.sw-name { overflow-wrap: anywhere; }
+.sw-state-1 td:last-child, tr.sw-state-1 td:nth-child(4) { color: var(--ok); }
+.sw-state-3 td, .sw-state-4 td { color: var(--dim); }
+.sw-advice { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.sw-advice li { background: var(--card); border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px;
+  padding: 8px 10px; }
+.sw-advice .sw-ok { border-left-color: var(--ok); } .sw-advice .sw-note { border-left-color: var(--main); color: var(--ink); }
+.sw-advice .sw-warn { border-left-color: var(--warn); }
+.sw-out { margin: 0; }

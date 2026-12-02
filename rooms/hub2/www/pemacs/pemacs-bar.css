@@ -1,0 +1,118 @@
+/* rooms/hub2/www/pemacs/pemacs-bar.css — the one bar of the viewer page, two rows, and the View menu.
+   The eleven rare vendored buttons are hidden always (no data-hub-hidden list): View lists them.
+   Row 1 div.hub-bar-tabs (Back, Save, the tabs File, View, Tools, Boxes, Keyboard, AI) and #hubBarMinimise; row 2
+   div.hub-bar-row2, one section per tab showing its kept items (data-hub-keep), a line before each but the first of
+   a row (data-hub-row-start). A tab's dropdown is the frame's window barmore (div.hub-bar-sheet). The vendored note
+   tools keep a 1 px box while none is on. Minimised, the toolbar hides and #hubBarOpen stands top left. Below 700 px
+   the rows flow as one and every target is 44 px. The vendored ids used are those of www/pdfjs/web/viewer.html. */
+
+/* ===== The measured top ===== */
+#toolbarContainer { height: auto; }
+#toolbarContainer #toolbarViewer { height: auto; flex-wrap: wrap; align-content: flex-start; row-gap: 0; }
+#toolbarContainer #toolbarViewer > #toolbarViewerRight {
+  margin-inline-start: 0; height: auto; flex: 1 1 280px; min-width: 0;
+  flex-wrap: wrap; justify-content: flex-start; align-items: center; row-gap: 0; column-gap: 2px;
+}
+#toolbarContainer #toolbarViewer > .toolbarHorizontalGroup,
+#toolbarContainer #toolbarViewerRight > .toolbarHorizontalGroup,
+#toolbarContainer #toolbarViewerRight > .toolbarButtonWithContainer { height: 44px; }
+#toolbarViewerLeft > .toolbarButtonWithContainer:has(> #viewFindButton),
+#secondaryToolbarToggle { width: 0; aspect-ratio: auto; }
+#findbar > * { height: 44px; }
+
+/* ===== The bar: row 1, the minimise button, row 2 ===== */
+#hubBar { display: contents; }
+.hub-bar-tabs { order: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; flex: 0 1 auto; min-width: 0; }
+#toolbarContainer #toolbarViewerRight > :not(#hubBar) { order: 1; }
+#hubBarMinimise { order: 2; margin-inline-start: auto; font-size: 18px; }
+.hub-bar-row2 { order: 3; display: flex; flex-wrap: wrap; align-items: stretch; gap: 2px; flex: 1 0 100%; min-width: 0; }
+/* Row 2, and a section with nothing kept shown, take no room. */
+.hub-bar-row2:not(:has(.hub-bar-feature:not([hidden]) .hub-bar-adopted:not([hidden]) > [data-hub-keep]:not([hidden], :empty))) { display: none; }
+.hub-bar-feature {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px; flex: 0 1 auto; min-width: 0;
+  padding-inline-start: 4px; border-inline-start: 1px solid var(--field-border-color);
+}
+.hub-bar-feature[hidden],
+.hub-bar-feature:not(:has(.hub-bar-adopted:not([hidden]) > [data-hub-keep]:not([hidden], :empty))) { display: none; }
+.hub-bar-feature[data-hub-row-start] { padding-inline-start: 0; border-inline-start: 0; }
+.hub-bar-adopted { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-width: 0; }
+.hub-bar-adopted[hidden] { display: none; }
+.hub-bar-feature > .hub-bar-adopted > :not([data-hub-keep]) { display: none; }
+.hub-bar-adopted [hidden] { display: none !important; }
+/* Undo and Redo stay in the document for their scripts; View lists them. */
+#hubBar #hubUndo, #hubBar #hubRedo { display: none; }
+#hubBar .hub-back, #hubBar .hub-undo, #hubBar .hub-save, #hubBar .hub-pages-button, #hubBar .hub-action,
+#hubBar .hub-bar-tab, #hubBar #hubBarMinimise,
+#hubBar .hub-boxes-bar button, #hubBar .hub-boxes-bar label, #hubBar .hub-boxes-bar input[type="number"] {
+  box-sizing: border-box; height: 44px; min-height: 44px;
+}
+#hubBar .hub-back[hidden] { display: none; }
+/* The adopted Boxes bar is a row inside its section: no box of its own. */
+#hubBar #hubBoxesBar {
+  position: static; z-index: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
+  max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; box-shadow: none; background-color: transparent;
+}
+#hubBar #hubBoxesBar[hidden] { display: none; }
+
+/* ===== The tabs ===== */
+.hub-bar-tab[hidden] { display: none; }
+#hubBar .hub-bar-tab[aria-expanded="true"], .hub-bar-sheet button[aria-pressed="true"] {
+  background-color: var(--button-hover-color); border-color: var(--focus-ring-color, var(--main-color));
+  box-shadow: inset 0 0 0 1px var(--focus-ring-color, var(--main-color)); font-weight: 600;
+}
+@media (pointer: coarse) {
+  #hubBar .hub-bar-tab[data-hub-tab="keyboard"] { display: none; }     /* the mode never starts on a touch screen */
+}
+
+/* ===== The dropdown, the entries and the gear line ===== */
+.hub-bar-sheet { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
+.hub-bar-sheet .hub-bar-adopted, .hub-bar-entries, #hubToolsTab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.hub-bar-sheet #hubBoxesBar { position: static; max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; box-shadow: none; }
+.hub-bar-entries:empty { display: none; }
+.hub-bar-gear-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
+.hub-bar-gear { box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 8px; }
+
+/* ===== The vendored note tools show in place only while one is on ===== */
+#toolbarContainer #toolbarViewerRight #editorModeButtons:not(:has(.toggled)) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+#toolbarContainer #toolbarViewerRight #editorModeButtons:not(:has(.toggled)) + #editorModeSeparator { display: none; }
+
+/* ===== Minimise and reopen ===== */
+html[data-hub-bar="min"] #toolbarContainer { display: none; }
+#hubBarOpen {
+  position: fixed; top: env(safe-area-inset-top, 0px); inset-inline-start: 4px; z-index: 1010;
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+  margin: 0; padding: 0 8px; border: 1px solid var(--field-border-color); border-radius: 4px;
+  background-color: var(--field-bg-color); color: var(--main-color); font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+}
+#hubBarOpen[hidden] { display: none; }
+#hubBarOpen:hover { background-color: var(--button-hover-color); }
+#hubBarOpen:focus-visible { outline: 2px solid var(--focus-ring-color, var(--main-color)); outline-offset: 1px; }
+
+/* ===== The rare vendored buttons: always hidden, listed in View ===== */
+#viewsManagerToggleButton, #viewFindButton, #previous, #next, #pageNumber, #numPages, #zoomOutButton, #zoomInButton,
+#scaleSelect, #scaleSelectContainer, #printButton, #downloadButton, #secondaryToolbarToggleButton { display: none !important; }
+
+/* ===== The View menu ===== */
+.hub-gear-menu { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+.hub-gear-menu .hub-gear-entry { justify-content: flex-start; width: 100%; min-height: 44px; margin: 0; text-align: start; }
+.hub-gear-row { display: flex; align-items: center; gap: 8px; margin: 2px 0; min-height: 44px; }
+.hub-gear-row label { min-width: 3.5em; }
+.hub-gear-row input, .hub-gear-row select {
+  box-sizing: border-box; min-height: 44px; padding: 0 8px; border: 1px solid var(--field-border-color);
+  border-radius: 4px; background-color: var(--field-bg-color); color: var(--field-color, var(--main-color));
+  font: inherit; font-size: 16px;
+}
+.hub-gear-row input { width: 5em; }
+.hub-gear-row select { flex: 1 1 auto; min-width: 0; }
+.hub-gear-menu hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--field-border-color); }
+
+/* ===== The phone (below 700 px) ===== */
+@media (max-width: 699px) {
+  .hub-bar-row2 { flex-basis: auto; }
+  #hubBarMinimise { order: 4; }
+  #hubBar .hub-back, #hubBar .hub-pages-button, #hubBar .hub-save, #hubBar .hub-action,
+  #hubBar .hub-boxes-bar button { margin: 0; padding: 0 4px; min-width: 44px; font-size: 13px; }
+  #hubBar #hubBarMinimise { font-size: 18px; }
+}

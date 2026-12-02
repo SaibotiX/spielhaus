@@ -1,0 +1,245 @@
+/* rooms/hub2/www/pemacs/pemacs-charts.css — the chart box's style: the key over a chart box (svg.hub-chart-key, shown
+   under hub-box-revealed or hub-chart-editing, hidden under the root's data-hub-chart-beside), the key over the answer
+   picture (svg.hub-chart-on-picture), the twelve swatches, the Chart window (its rows of fields, the series table, the
+   key's view), the popover's chart line (div.hub-chart-row), the phone's pick (the root's data-hub-chart-picking hides
+   the other sheets) and the answer: the overlay div.hub-chart-input, the panel, the typed table and the result.
+   The key's colours are presentation attributes of its svg; the hex below are hubChartDraw.PALETTE in the order Blue,
+   Orange, Green, Red, Purple, Brown, Pink, Grey, Olive, Cyan, Dark Blue, Gold. Phone first below 700 px: 44 px rows
+   and buttons, 16 px fields. No inline style, no import, no external address, no fixed position. */
+
+/* ===== The key over a chart box: drawn once, shown by the state of the box ===== */
+.hub-box > .hub-chart-key {
+  display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.hub-box-revealed > .hub-chart-key, .hub-chart-editing > .hub-chart-key { display: block; opacity: .5; }
+html[data-hub-chart-beside] .hub-box > .hub-chart-key { display: none; }
+
+/* The key over the popover's picture: the script writes left, top, width and height from the canvas's place. */
+svg.hub-chart-on-picture { position: absolute; pointer-events: none; }
+#hubBoxPicture:has(> svg.hub-chart-on-picture) { position: relative; }
+
+/* ===== The twelve swatches: a colour beside its word ===== */
+span.hub-chart-swatch {
+  display: inline-block; flex: none; box-sizing: border-box; width: 16px; height: 16px; border-radius: 2px;
+  border: 1px solid var(--field-border-color, #8f8f9d); vertical-align: middle;
+}
+.hub-chart-c1 { background: #1f77b4; }
+.hub-chart-c2 { background: #ff7f0e; }
+.hub-chart-c3 { background: #2ca02c; }
+.hub-chart-c4 { background: #d62728; }
+.hub-chart-c5 { background: #9467bd; }
+.hub-chart-c6 { background: #8c564b; }
+.hub-chart-c7 { background: #e377c2; }
+.hub-chart-c8 { background: #7f7f7f; }
+.hub-chart-c9 { background: #808000; }
+.hub-chart-c10 { background: #17becf; }
+.hub-chart-c11 { background: #1a2a6c; }
+.hub-chart-c12 { background: #d4a017; }
+
+/* ===== The window "Chart": the kind, the marking, the values ===== */
+.hub-chart-kind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0; min-width: 0; }
+.hub-chart-kind button, .hub-chart-unit button, .hub-chart-orientation button, .hub-chart-mark button,
+button.hub-chart-add-row, button.hub-chart-add-series {
+  box-sizing: border-box; min-height: 36px; padding: 0 10px; font: inherit; cursor: pointer;
+  border: 1px solid var(--field-border-color, #8f8f9d); border-radius: 4px;
+  background-color: var(--field-bg-color, transparent); color: var(--field-color, inherit);
+}
+.hub-chart-kind button:hover, .hub-chart-unit button:hover, .hub-chart-orientation button:hover, .hub-chart-mark button:hover {
+  background-color: var(--button-hover-color, rgb(128 128 128 / 0.15));
+}
+/* A field row: its word, then its controls. */
+div.hub-chart-field, div.hub-chart-mark, div.hub-chart-orientation, div.hub-chart-adds, div.hub-chart-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0; min-width: 0;
+}
+span.hub-chart-label { flex: 0 0 auto; min-width: 6em; font-size: 13px; font-weight: 600; }
+div.hub-chart-options > * { margin: 6px 0; }
+label.hub-chart-signed { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; }
+#hubChartUnitWord, #hubChartAsk {
+  box-sizing: border-box; width: 10em; max-width: 100%; min-height: 36px; padding: 0 8px; font: inherit;
+  border: 1px solid var(--field-border-color, #8f8f9d); border-radius: 4px;
+  background-color: var(--field-bg-color, transparent); color: var(--field-color, inherit);
+}
+#hubChartUnitWord[hidden] { display: none; }
+.hub-chart-kind button[aria-pressed="true"], .hub-chart-unit button[aria-pressed="true"], .hub-chart-orientation button[aria-pressed="true"] {
+  background-color: var(--button-hover-color, rgb(128 128 128 / 0.15));
+  border-color: var(--focus-ring-color, var(--main-color, #0060df));
+  box-shadow: inset 0 0 0 1px var(--focus-ring-color, var(--main-color, #0060df)); font-weight: 600;
+}
+span.hub-chart-marked { font-size: 13px; font-weight: 600; }
+#hubChartKnownValue, #hubChartGrid1, #hubChartGrid2 {
+  box-sizing: border-box; width: 8em; max-width: 100%; min-height: 36px; padding: 0 8px; font: inherit;
+  border: 1px solid var(--field-border-color, #8f8f9d); border-radius: 4px;
+  background-color: var(--field-bg-color, transparent); color: var(--field-color, inherit);
+}
+#hubChartInputs[hidden] { display: none; }
+
+/* ===== The series table: names, values, colour words ===== */
+table.hub-chart-series { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 6px 0; }
+table.hub-chart-series th { padding: 2px 4px; font-size: 13px; font-weight: 600; text-align: start; overflow-wrap: anywhere; }
+table.hub-chart-series td { padding: 2px 4px; vertical-align: middle; min-width: 0; }
+table.hub-chart-series td > .hub-chart-colour-cell, td.hub-chart-colour-cell { display: flex; align-items: center; gap: 6px; min-width: 0; }
+input.hub-chart-name, input.hub-chart-value, select.hub-chart-colour {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; padding: 0 6px; font: inherit;
+  border: 1px solid var(--field-border-color, #8f8f9d); border-radius: 4px;
+  background-color: var(--field-bg-color, transparent); color: var(--field-color, inherit);
+}
+input.hub-chart-value { text-align: end; }
+button.hub-chart-remove { flex: none; min-width: 36px; min-height: 36px; padding: 0 6px; font-size: 16px; line-height: 1; }
+button.hub-chart-remove::before { content: "\00d7"; }
+th.hub-chart-colour-cell, td.hub-chart-colour-cell { white-space: nowrap; }
+th.hub-chart-colour-cell > * { margin: 2px 4px 2px 0; vertical-align: middle; }
+th.hub-chart-colour-cell > input.hub-chart-name { display: block; width: 100%; margin: 0 0 2px; }
+th.hub-chart-colour-cell > select.hub-chart-colour { display: inline-block; width: auto; }
+p.hub-chart-sum { margin: 4px 0; font-size: 13px; color: var(--muted, inherit); overflow-wrap: anywhere; }
+
+/* ===== The view of the key, in the window and in the popover's line ===== */
+div.hub-chart-view { box-sizing: border-box; width: 100%; max-width: 100%; margin: 6px 0; background-color: #fff; }
+div.hub-chart-view > svg { display: block; width: 100%; height: auto; max-width: 100%; }
+div.hub-chart-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; min-width: 0; margin: 4px 0; }
+div.hub-chart-row > .hub-chart-view { flex: 1 0 100%; }
+
+/* ===== The phone's pick: the page free for the taps, the sheets back when it ends ===== */
+html[data-hub-chart-picking] section.hub-panel[data-hub-place="sheet"],
+html[data-hub-chart-picking] div.hub-panel-tabs { display: none; }
+
+/* ===== Phone: one finger, 44 px rows, 16 px inputs ===== */
+@media (max-width: 699px) {
+  .hub-chart-kind button, .hub-chart-unit button, .hub-chart-orientation button, .hub-chart-mark button,
+  button.hub-chart-add-row, button.hub-chart-add-series, div.hub-chart-actions button, button.hub-chart-remove { min-height: 44px; }
+  button.hub-chart-remove { min-width: 44px; }
+  table.hub-chart-series tr, table.hub-chart-series td { height: 44px; }
+  input.hub-chart-name, input.hub-chart-value, select.hub-chart-colour,
+  #hubChartKnownValue, #hubChartGrid1, #hubChartGrid2, #hubChartUnitWord, #hubChartAsk { min-height: 44px; font-size: 16px; }
+  div.hub-chart-table { max-width: 100%; overflow-x: auto; }
+  span.hub-chart-swatch { width: 24px; height: 24px; }
+  span.hub-chart-marked, p.hub-chart-sum { font-size: 14px; }
+}
+
+/* ===== The answer on the masked chart, the panel in the popover and the result ===== */
+/* The overlay: a sibling of the boxes layer over the box, one above .hub-boxes-study and -editing (100001).
+   Its input svg holds the transparent rect that takes the pointer; the answer svg lies on it and takes none. */
+div.hub-chart-input { position: absolute; z-index: 100002; box-sizing: border-box; pointer-events: auto; }
+div.hub-chart-input[data-hub-coarse] { touch-action: manipulation; }
+div.hub-chart-input[data-hub-dragging] { touch-action: none; }
+div.hub-chart-input > svg { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
+div.hub-chart-input > svg.hub-chart-input-svg rect { fill: transparent; pointer-events: all; }
+svg.hub-chart-answer { pointer-events: none; }
+/* After the reveal: no pointer at all, so a tap reaches the box under it. */
+div.hub-chart-input.hub-chart-input-done, div.hub-chart-input.hub-chart-input-done > svg,
+div.hub-chart-input.hub-chart-input-done svg rect { pointer-events: none; }
+/* The answer revealed: no fill, a dashed stroke in the series' colour, a white halo round the whole svg. */
+svg.hub-chart-answer-final { filter: drop-shadow(0 0 1px #fff); }
+svg.hub-chart-answer-final :is(.hub-chart-sector, .hub-chart-bar, .hub-chart-polyline, .hub-chart-dot) {
+  fill: none; stroke-width: 2.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; paint-order: stroke;
+}
+svg.hub-chart-answer-final .hub-chart-dot { stroke-dasharray: none; }
+svg.hub-chart-answer-final .hub-chart-c1 { stroke: #1f77b4; }
+svg.hub-chart-answer-final .hub-chart-c2 { stroke: #ff7f0e; }
+svg.hub-chart-answer-final .hub-chart-c3 { stroke: #2ca02c; }
+svg.hub-chart-answer-final .hub-chart-c4 { stroke: #d62728; }
+svg.hub-chart-answer-final .hub-chart-c5 { stroke: #9467bd; }
+svg.hub-chart-answer-final .hub-chart-c6 { stroke: #8c564b; }
+svg.hub-chart-answer-final .hub-chart-c7 { stroke: #e377c2; }
+svg.hub-chart-answer-final .hub-chart-c8 { stroke: #7f7f7f; }
+svg.hub-chart-answer-final .hub-chart-c9 { stroke: #808000; }
+svg.hub-chart-answer-final .hub-chart-c10 { stroke: #17becf; }
+svg.hub-chart-answer-final .hub-chart-c11 { stroke: #1a2a6c; }
+svg.hub-chart-answer-final .hub-chart-c12 { stroke: #d4a017; }
+
+/* The panel: in the popover or, in key mode, in the chart window. */
+div.hub-chart-panel { box-sizing: border-box; max-width: 100%; margin: 4px 0; min-width: 0; }
+div.hub-chart-panel label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px; }
+div.hub-chart-panel select, div.hub-chart-panel table.hub-chart-typed input[type="text"], #hubChartInputs input[type="text"] {
+  box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 36px; padding: 0 8px; font: inherit;
+  border: 1px solid var(--field-border-color, #8f8f9d); border-radius: 4px;
+  background-color: var(--field-bg-color, transparent); color: var(--field-color, inherit);
+}
+div.hub-chart-panel button, #hubChartInputs button {
+  box-sizing: border-box; min-height: 36px; padding: 0 10px; font: inherit; cursor: pointer;
+  border: 1px solid var(--field-border-color, #8f8f9d); border-radius: 4px;
+  background-color: var(--field-bg-color, transparent); color: var(--field-color, inherit);
+}
+div.hub-chart-panel button:disabled, div.hub-chart-panel input:disabled, div.hub-chart-panel select:disabled { opacity: .5; cursor: default; }
+div.hub-chart-panel p, #hubChartInputs p, p.hub-chart-hint { margin: 4px 0; font-size: 13px; overflow-wrap: anywhere; }
+p.hub-chart-readout { margin: 4px 0; min-height: 1.4em; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+button.hub-chart-finished { min-width: 44px; min-height: 44px; padding: 0 16px; font-weight: 600; }
+
+/* A row: the name, the slider, the value (a sector, a bar); an unset bar's thumb is dimmed. */
+div.hub-chart-answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; min-height: 44px; margin: 2px 0; }
+div.hub-chart-answer-row > :first-child { flex: 1 1 6em; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+div.hub-chart-answer-row > :last-child:not(:first-child):not(input) { flex: 0 0 auto; min-width: 4.5em; text-align: end; font-variant-numeric: tabular-nums; }
+div.hub-chart-panel input[type="range"] {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; flex: 2 1 10em; width: 100%; min-width: 0; height: 44px;
+  margin: 0; padding: 0; background: transparent; cursor: pointer;
+}
+div.hub-chart-panel input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #c4c4cc; }
+div.hub-chart-panel input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #c4c4cc; }
+/* The thumb is 22 px with an 11 px transparent border: a 44 px hit area. */
+div.hub-chart-panel input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: content-box; width: 22px; height: 22px; margin-top: -19px;
+  border: 11px solid transparent; border-radius: 50%; background-color: #0060df; background-clip: padding-box;
+}
+div.hub-chart-panel input[type="range"]::-moz-range-thumb {
+  box-sizing: content-box; width: 22px; height: 22px; border: 11px solid transparent; border-radius: 50%;
+  background-color: #0060df; background-clip: padding-box;
+}
+div.hub-chart-panel input[type="range"][data-hub-unset]::-webkit-slider-thumb { opacity: .35; }
+div.hub-chart-panel input[type="range"][data-hub-unset]::-moz-range-thumb { opacity: .35; }
+div.hub-chart-panel input[type="range"]:disabled::-webkit-slider-thumb { background-color: #7f7f8c; }
+div.hub-chart-panel input[type="range"]:disabled::-moz-range-thumb { background-color: #7f7f8c; }
+
+/* The series chips and the swatch inside. */
+div.hub-chart-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0; min-width: 0; }
+button.hub-chart-chip { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; }
+button.hub-chart-chip > span:first-child {
+  display: inline-block; flex: none; box-sizing: border-box; width: 16px; height: 16px; border-radius: 2px; border: 1px solid #8f8f9d;
+}
+button.hub-chart-chip[aria-pressed="true"] {
+  background-color: var(--button-hover-color, rgb(128 128 128 / 0.15)); border-color: var(--focus-ring-color, var(--main-color, #0060df));
+  box-shadow: inset 0 0 0 1px var(--focus-ring-color, var(--main-color, #0060df)); font-weight: 600;
+}
+
+/* The typed values: a name, a field, the echo as it was read, the computed value. */
+table.hub-chart-typed { width: 100%; border-collapse: collapse; margin: 4px 0; }
+table.hub-chart-typed th { padding: 2px 4px; font-size: 13px; font-weight: 600; text-align: start; overflow-wrap: anywhere; }
+table.hub-chart-typed td { padding: 2px 4px; vertical-align: middle; min-width: 0; overflow-wrap: anywhere; }
+table.hub-chart-typed input[type="text"] { width: 100%; text-align: end; }
+table.hub-chart-typed input[aria-invalid="true"], #hubChartInputs input[aria-invalid="true"] { border-color: #d1242f; border-width: 2px; }
+span.hub-chart-read { font-size: 13px; font-variant-numeric: tabular-nums; opacity: .75; }
+
+/* The result: a band is a weight and a mark as well as a colour. */
+p.hub-chart-result { margin: 6px 0; padding: 4px 8px; border-inline-start: 4px solid #8f8f9d; font-weight: 600; overflow-wrap: anywhere; }
+p.hub-chart-result[data-hub-band="5"] { border-inline-start-color: #1a7f37; }
+p.hub-chart-result[data-hub-band="5"]::before { content: "\2713\00a0"; color: #1a7f37; }
+p.hub-chart-result[data-hub-band="10"] { border-inline-start-color: #9a6700; }
+p.hub-chart-result[data-hub-band="10"]::before { content: "\25CF\00a0"; color: #9a6700; }
+p.hub-chart-result[data-hub-band="20"] { border-inline-start-color: #bf3989; border-inline-start-style: double; border-inline-start-width: 6px; }
+p.hub-chart-result[data-hub-band="20"]::before { content: "\25B2\00a0"; color: #bf3989; }
+p.hub-chart-result[data-hub-band="far"] { border-inline-start-color: #d1242f; border-inline-start-style: dashed; border-inline-start-width: 6px; }
+p.hub-chart-result[data-hub-band="far"]::before { content: "\2715\00a0"; color: #d1242f; }
+div.hub-chart-score-wrap { box-sizing: border-box; max-width: 100%; margin: 6px 0; overflow-x: auto; }
+table.hub-chart-score { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.hub-chart-score th, table.hub-chart-score td { padding: 4px 8px; border-bottom: 1px solid #c4c4cc; text-align: start; vertical-align: middle; }
+table.hub-chart-score :is(th, td):not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.hub-chart-score [hidden] { display: none; }
+button.hub-chart-fold { min-width: 44px; min-height: 44px; margin: 0 0 0 6px; padding: 0 10px; }
+
+/* The seam's tools in the chart window ("Hidden base", "Set by hand", "Draw the lines"): the window's own rows. */
+#hubChartInputs { min-width: 0; }
+#hubChartInputs > * { margin-top: 4px; margin-bottom: 4px; }
+
+@media (max-width: 699px) {
+  /* every button, chip and slider 44 px, every field 16 px, nothing wider than the sheet. */
+  div.hub-chart-panel, #hubChartInputs { max-width: 100%; }
+  div.hub-chart-panel select, div.hub-chart-panel table.hub-chart-typed input[type="text"], #hubChartInputs input[type="text"] {
+    width: 100%; min-height: 44px; font-size: 16px;
+  }
+  div.hub-chart-panel button, #hubChartInputs button { min-height: 44px; min-width: 44px; }
+  div.hub-chart-panel label { flex-direction: column; align-items: stretch; }
+  div.hub-chart-answer-row > input[type="range"] { order: 3; flex: 1 0 100%; }
+  div.hub-chart-answer-row > :first-child { flex: 1 1 0; }
+  table.hub-chart-typed td { height: 44px; }
+  p.hub-chart-readout { font-size: 15px; }
+  div.hub-chart-panel p, #hubChartInputs p, p.hub-chart-hint { font-size: 14px; }
+  span.hub-chart-read { font-size: 14px; }
+}

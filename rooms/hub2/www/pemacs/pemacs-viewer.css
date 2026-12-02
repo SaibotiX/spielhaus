@@ -1,0 +1,359 @@
+/* rooms/hub2/www/pemacs/pemacs-viewer.css — the bundle's additions to the vendored viewer: buttons, the status line,
+   the dock rule, the split screen, the reading pane, the chooser, the Paste a Picture button.
+   The File menu's rules are in pemacs-base.css; the viewer's own Open stays shown in the local backend
+   (html[data-pemacs-backend="local"]).
+   Colours are the viewer's variables (dark mode follows); tap targets 44 px; phone width first. */
+
+html:not([data-pemacs-backend="local"]) #secondaryOpenFile,
+#viewsManagerAddFileButton {
+  display: none !important;
+}
+
+.hub-back,
+.hub-undo,
+.hub-save,
+.hub-pages-button,
+.hub-action {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  margin: 0 2px;
+  padding: 0 10px;
+  border: 1px solid var(--field-border-color);
+  border-radius: 4px;
+  background-color: var(--field-bg-color);
+  color: var(--main-color);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hub-save {
+  font-weight: 600;
+}
+
+.hub-back[hidden] {
+  display: none;
+}
+
+.hub-back:hover,
+.hub-undo:hover,
+.hub-save:hover,
+.hub-pages-button:hover,
+.hub-action:hover {
+  background-color: var(--button-hover-color);
+}
+
+.hub-back:focus-visible,
+.hub-undo:focus-visible,
+.hub-save:focus-visible,
+.hub-pages-button:focus-visible,
+.hub-action:focus-visible,
+.hub-pages input:focus-visible,
+.hub-pages select:focus-visible,
+.hub-pages summary:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 1px;
+}
+
+.hub-save:disabled,
+.hub-action:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Undo and Redo, the box of Save; a button that cannot act is faded. */
+.hub-undo { font-size: 18px; }
+.hub-undo:disabled { opacity: 0.4; cursor: default; }
+.hub-undo:hover:disabled { background-color: var(--field-bg-color); }
+
+/* Under 640 px the five hub buttons (Back, Undo, Redo, Pages, Save) lose
+   their side margins and padding and stay 44 px boxes; none of them hides. */
+@media (max-width: 639px) {
+  .hub-back, .hub-undo, .hub-pages-button, .hub-save {
+    margin: 0; padding: 0 2px; min-width: 44px; font-size: 13px;
+  }
+  .hub-undo { font-size: 18px; }
+}
+
+/* The viewer's toolbar with the hub's buttons needs about 1,160 px in one
+   row. Below 1,200 px it takes two rows of 44 px, so every button stays on
+   the screen and the toolbar never scrolls sideways; the 92 px is the
+   fallback until pemacs-bar.js has measured the toolbar and written
+   --hub-top and --toolbar-height; the document, the sidebar and the panels
+   start below it through var(--hub-top, var(--toolbar-height)). */
+@media (max-width: 1199px) {
+  html, html[data-toolbar-density] { --toolbar-height: 92px; }
+  #toolbarContainer #toolbarViewer { flex-wrap: wrap; align-content: flex-start; row-gap: 0; }
+  #toolbarContainer #toolbarViewer > .toolbarHorizontalGroup { height: 44px; }
+  .hub-back, .hub-undo, .hub-pages-button, .hub-save, .hub-action { height: 44px; }
+}
+
+/* The one bottom of the line: above a docked window or sheet
+   (--hub-dock-bottom), an on-screen keyboard (--hub-kb, pemacs-sheet.js) and
+   the home bar; the tab bar of two sheets adds its 44 px below. */
+.hub-status {
+  position: fixed;
+  inset-inline: 8px;
+  bottom: calc(var(--hub-dock-bottom, 0px) + var(--hub-kb, 0px) + var(--hub-tabs, 0px) + 8px + env(safe-area-inset-bottom, 0px));
+  z-index: 100000;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--field-border-color);
+  border-radius: 6px;
+  background-color: var(--toolbar-bg-color);
+  color: var(--main-color);
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.hub-status[hidden] {
+  display: none;
+}
+
+/* A refused line, and one with actions, has a "Hide" button (the
+   script adds it as the last child): 44 px at the box's top corner, the
+   words kept clear of it. */
+.hub-status:has(> .hub-status-close) {
+  min-height: 46px;
+  padding-inline-end: 52px;
+}
+button.hub-status-close {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--main-color);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+button.hub-status-close:hover {
+  background-color: var(--button-hover-color);
+}
+button.hub-status-close:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: -2px;
+}
+/* The tab bar of two or more sheets (pemacs-sheet.js, 44 px) sits above the half sheets (pemacs-frame.css: bottom at the
+   dock and the keyboard), so the line rises by its 44 px; above a full sheet it moves to the top, so no room then. */
+body:has(div.hub-panel-tabs):not(:has(section.hub-panel[data-hub-sheet="full"])) > .hub-status {
+  --hub-tabs: 44px;
+}
+
+.hub-status.refused {
+  border-color: rgb(197 0 66);
+  border-width: 2px;
+}
+
+.hub-pages-button[aria-expanded="true"] {
+  background-color: var(--button-hover-color);
+}
+
+.hub-status .hub-action {
+  height: auto;
+  margin: 4px 0 0;
+}
+
+/* The page view's line and its link to the whole document. */
+.hub-status.hub-range-line {
+  font-size: 14px;
+}
+
+.hub-range-line .hub-action {
+  display: flex;
+  width: fit-content;
+}
+
+@media (min-width: 700px) {
+  .hub-range-line .hub-action {
+    display: inline-flex;
+    margin: 0 0 0 6px;
+  }
+}
+
+/* The dock rule. A docked panel writes --hub-dock-left, -right and
+   -bottom on <html> (px); #viewerContainer narrows by them, beside the
+   vendored sidebar's rule (same specificity, loaded after it). */
+#viewerContainer:not(.pdfPresentationMode) {
+  inset-inline-start: var(--hub-dock-left, 0px);
+  inset-inline-end: var(--hub-dock-right, 0px);
+  bottom: var(--hub-dock-bottom, 0px);
+}
+#outerContainer.viewsManagerOpen #viewerContainer:not(.pdfPresentationMode) {
+  inset-inline-start: calc(var(--viewsManager-width, 0px) + var(--hub-dock-left, 0px));
+}
+@media all and (max-width: 840px) {
+  #outerContainer.viewsManagerOpen #viewerContainer {
+    inset-inline-start: var(--hub-dock-left, 0px) !important;
+  }
+}
+/* No 200 ms slide while a handle or a header is dragged. */
+html.hub-panel-dragging #viewerContainer { transition-duration: 0s; }
+html.hub-panel-dragging body { user-select: none; }
+
+/* ===== The split screen: #hubPanes lies where #viewerContainer
+   lay, moved by the same dock variables; the application's container fills
+   cell 0. The vendored sidebar rule (2,2,0) is beaten by the two rules with
+   the id of the grid, including the phone's !important one. ===== */
+#hubPanes {
+  position: absolute; z-index: 0; box-sizing: border-box; display: grid;
+  inset: var(--hub-top, var(--toolbar-height)) var(--hub-dock-right, 0px) var(--hub-dock-bottom, 0px) var(--hub-dock-left, 0px);
+}
+.hub-split-cols { grid-template-columns: minmax(0, var(--hub-cols, 50%)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.hub-split-rows { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--hub-rows, 50%)) minmax(0, 1fr); }
+.hub-split-four {
+  grid-template-columns: minmax(0, var(--hub-cols, 50%)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, var(--hub-rows, 50%)) minmax(0, 1fr);
+}
+.hub-split #viewerContainer, .hub-split #viewerContainer:not(.pdfPresentationMode) { position: absolute; inset: 0; }
+#outerContainer.viewsManagerOpen #hubPanes {
+  inset-inline-start: calc(var(--viewsManager-width, 0px) + var(--hub-dock-left, 0px));
+}
+#outerContainer.viewsManagerOpen #hubPanes #viewerContainer:not(.pdfPresentationMode) { inset-inline-start: 0; }
+@media all and (max-width: 840px) {
+  #outerContainer.viewsManagerOpen #hubPanes { inset-inline-start: var(--hub-dock-left, 0px); }
+  #outerContainer.viewsManagerOpen #hubPanes #viewerContainer { inset-inline-start: 0 !important; }
+}
+.hub-pane {
+  position: relative; z-index: 0; box-sizing: border-box; min-width: 0; min-height: 0; overflow: hidden;
+  border: 1px solid var(--field-border-color); background-color: var(--body-bg-color);
+}
+.hub-pane-active { outline: 3px solid var(--focus-ring-color, #0060df); outline-offset: -3px; }
+span.hub-pane-main {
+  position: absolute; top: 0; inset-inline-start: 8px; z-index: 4; padding: 0 6px; border-radius: 0 0 4px 4px;
+  background-color: var(--toolbar-bg-color); color: var(--main-color); font-size: 12px; line-height: 18px; pointer-events: none;
+}
+/* An empty cell's "Open…" (pemacs-panes.js, a direct child of the cell) sits in its middle; the chooser that replaces it scrolls inside the cell. */
+button.hub-pane-open {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; min-width: 44px; min-height: 44px;
+  padding: 0 14px; border: 1px solid var(--field-border-color); border-radius: 4px; background-color: var(--field-bg-color);
+  color: var(--main-color); font: inherit; font-size: 14px; cursor: pointer;
+}
+button.hub-pane-open:hover { background-color: var(--button-hover-color); }
+.hub-pane > .hub-split-form { max-height: 100%; overflow: auto; }
+p.hub-pane-gone { margin: 0; padding: 12px; color: var(--main-color); font-size: 15px; text-align: center; overflow-wrap: anywhere; }
+
+/* The lines between panes: 8 px wide with a 44 px hit area centred on
+   the line (::before), a 4 x 24 px grip in the middle (6 x 32 px on hover,
+   focus, press and always on a coarse pointer), and for the four-pane
+   shape one 24 px cross handle at the crossing that moves both lines. */
+.hub-split-line {
+  position: absolute; z-index: 6; box-sizing: border-box; background-color: var(--toolbar-bg-color);
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.hub-split-line[data-hub-axis="cols"] { top: 0; bottom: 0; width: 8px; left: calc(var(--hub-cols, 50%) - 4px); cursor: col-resize; }
+.hub-split-line[data-hub-axis="rows"] { left: 0; right: 0; height: 8px; top: calc(var(--hub-rows, 50%) - 4px); cursor: row-resize; }
+.hub-split-line::before { content: ""; position: absolute; }
+.hub-split-line[data-hub-axis="cols"]::before { left: -18px; right: -18px; top: 0; bottom: 0; }
+.hub-split-line[data-hub-axis="rows"]::before { top: -18px; bottom: -18px; left: 0; right: 0; }
+.hub-split-line:hover, .hub-split-line:focus-visible, .hub-split-line:active { background-color: var(--focus-ring-color, #0060df); outline: none; }
+span.hub-split-grip {
+  position: absolute; top: 50%; left: 50%; box-sizing: border-box; border-radius: 2px;
+  background-color: var(--separator-color, var(--field-border-color)); pointer-events: none;
+}
+.hub-split-line[data-hub-axis="cols"] > span.hub-split-grip { width: 4px; height: 24px; margin: -12px 0 0 -2px; }
+.hub-split-line[data-hub-axis="rows"] > span.hub-split-grip { width: 24px; height: 4px; margin: -2px 0 0 -12px; }
+.hub-split-line:is(:hover, :focus-visible, :active)[data-hub-axis="cols"] > span.hub-split-grip { width: 6px; height: 32px; margin: -16px 0 0 -3px; background-color: var(--focus-ring-color, #0060df); }
+.hub-split-line:is(:hover, :focus-visible, :active)[data-hub-axis="rows"] > span.hub-split-grip { width: 32px; height: 6px; margin: -3px 0 0 -16px; background-color: var(--focus-ring-color, #0060df); }
+.hub-split-line:focus-visible > span.hub-split-grip { outline: 2px solid var(--focus-ring-color, #0060df); outline-offset: 2px; }
+@media (any-pointer: coarse) {
+  .hub-split-line[data-hub-axis="cols"] > span.hub-split-grip { width: 6px; height: 32px; margin: -16px 0 0 -3px; }
+  .hub-split-line[data-hub-axis="rows"] > span.hub-split-grip { width: 32px; height: 6px; margin: -3px 0 0 -16px; }
+}
+div.hub-split-cross {
+  position: absolute; z-index: 7; box-sizing: border-box; width: 24px; height: 24px; border-radius: 12px;
+  left: calc(var(--hub-cols, 50%) - 12px); top: calc(var(--hub-rows, 50%) - 12px);
+  background-color: var(--separator-color, var(--field-border-color)); touch-action: none; cursor: move;
+  -webkit-user-select: none; user-select: none;
+}
+div.hub-split-cross::before { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+div.hub-split-cross:hover, div.hub-split-cross:focus-visible, div.hub-split-cross:active { background-color: var(--focus-ring-color, #0060df); outline: none; }
+div.hub-split-cross:focus-visible { outline: 2px solid var(--focus-ring-color, #0060df); outline-offset: 2px; }
+
+/* ===== The reading pane: the bar, the pages (the vendored .pdfViewer .page rules apply), the loading line. ===== */
+/* The pane's bar is the frame's head: div.hub-panel-head, its title empty, the tools in the pane's own classes, the frame's
+   button.hub-panel-close ("×", 44 px) last and always reachable (sticky at the end of the row). The head sits on the cell's top edge. */
+.hub-pane > .hub-panel-head {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 3; box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; height: 44px; padding: 0 0 0 4px;
+  overflow-x: auto; overflow-y: hidden; background-color: var(--toolbar-bg-color); color: var(--main-color); font-size: 14px;
+}
+.hub-pane > .hub-panel-head > .hub-panel-title:empty { display: none; }
+.hub-pane > .hub-panel-head > :is(button, input, label, span) { flex: none; }
+.hub-pane > .hub-panel-head > label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.hub-pane > .hub-panel-head > button:not(.hub-panel-close) {
+  box-sizing: border-box; min-width: 44px; height: 44px; padding: 0 6px; border: 1px solid var(--field-border-color);
+  border-radius: 4px; background-color: var(--field-bg-color); color: var(--main-color); font: inherit; white-space: nowrap; cursor: pointer;
+}
+.hub-pane > .hub-panel-head > button:not(.hub-panel-close):hover { background-color: var(--button-hover-color); }
+.hub-pane > .hub-panel-head > button.hub-pane-swap { width: auto; padding: 0 10px; }
+.hub-pane > .hub-panel-head > button.hub-panel-close {
+  position: sticky; inset-inline-end: 0; margin-inline-start: auto; width: 44px; height: 44px; padding: 0;
+}
+.hub-pane > .hub-panel-head input.hub-pane-page {
+  box-sizing: border-box; width: 56px; height: 44px; padding: 0 4px; border: 1px solid var(--field-border-color);
+  border-radius: 4px; background-color: var(--field-bg-color); color: var(--field-color, var(--main-color)); font: inherit; font-size: 16px; text-align: center;
+}
+.hub-pane > .hub-panel-head :is(button, input):focus-visible { outline: 2px solid var(--focus-ring-color, var(--main-color)); outline-offset: 1px; }
+.hub-pane-pdf { position: absolute; top: 44px; bottom: 0; left: 0; right: 0; overflow: auto; background: var(--body-bg-color); }
+.hub-pane-pdf .page { margin: 8px auto; }
+p.hub-pane-loading { position: absolute; top: 44px; left: 0; right: 0; z-index: 2; margin: 0; padding: 6px 10px; background-color: var(--toolbar-bg-color); color: var(--main-color); font-size: 14px; overflow-wrap: anywhere; }
+p.hub-pane-loading:empty { display: none; }
+/* The bar's "Open…" puts the chooser between the bar and the pages: its own layer over the pages, under the bar. */
+.hub-pane > .hub-panel-head ~ .hub-split-form {
+  position: absolute; top: 44px; bottom: 0; inset-inline: 0; z-index: 3; max-height: none; overflow: auto; background-color: var(--body-bg-color);
+}
+
+/* ===== The chooser: the same form in the fold, in an empty cell and behind "Open…". ===== */
+.hub-split-form { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; min-width: 0; max-width: 100%; margin: 0; padding: 8px; color: var(--main-color); font-size: 15px; }
+.hub-split-form label { display: flex; flex-direction: column; gap: 2px; }
+.hub-split-form :is(select, input[type="text"], input[type="search"], input:not([type])) {
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 8px; border: 1px solid var(--field-border-color); border-radius: 4px;
+  background-color: var(--field-bg-color); color: var(--field-color, var(--main-color)); font: inherit; font-size: 16px;
+}
+.hub-split-form button {
+  box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--field-border-color); border-radius: 4px;
+  background-color: var(--field-bg-color); color: var(--main-color); font: inherit; cursor: pointer;
+}
+.hub-split-form :is(button, select, input):focus-visible { outline: 2px solid var(--focus-ring-color, var(--main-color)); outline-offset: 1px; }
+.hub-split-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.hub-split-shape { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.hub-split-shape label { flex-direction: row; align-items: center; gap: 6px; min-height: 44px; }
+.hub-split-shape input { flex: none; width: 22px; height: 22px; margin: 0; }
+.hub-split-equal { align-self: flex-start; }
+
+
+/* ===== The Paste a Picture button. ===== */
+#hubPasteButton { min-height: 44px; }
+/* The vendored mask names only #editorStampAddImage; without one the toolbar button's ::before would be a filled square. */
+.editorParamsToolbar #hubPasteButton::before {
+  -webkit-mask-image: var(--editorParams-stampAddImage-icon); mask-image: var(--editorParams-stampAddImage-icon);
+}
+#hubPasteButton[hidden] { display: none; }
+
+/* ===== Phone (below 700 px): four panes behave as two above each other; the bars keep their 44 px targets. ===== */
+@media (max-width: 699px) {
+  .hub-split-four { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--hub-rows, 50%)) minmax(0, 1fr); }
+  .hub-split-four .hub-split-line[data-hub-axis="cols"], .hub-split-four div.hub-split-cross { display: none; }
+  .hub-pane > .hub-panel-head { gap: 2px; }
+  .hub-pane > .hub-panel-head input.hub-pane-page { width: 44px; }
+  .hub-pane > .hub-panel-head > button.hub-pane-swap { padding: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .hub-split-line, .hub-pane { transition: none; } }

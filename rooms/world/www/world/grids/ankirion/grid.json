@@ -1,0 +1,101 @@
+{
+  "title": "The card garden",
+  "rows": [
+    "        eeNee",
+    "      eeeereeee",
+    "    eFeeeereeeeeTe",
+    "  eeerrrrrrrrrrrrrB",
+    " eeeeeeeeereeeeeeeee",
+    "eeeeeewwwwwwwwweeeeee",
+    "eeeeewwwwwwwwwwweeeee",
+    "eeeeewwwwwwwwwwweeeee",
+    "eeeesewwwwwwwwweeseee",
+    " eeeeeeewwwwwweeeeee",
+    "  eeeeeeeeeeeeeeeee",
+    "    eeeeseeeeeeee",
+    "       eeeeeee"
+  ],
+  "legend": {
+    "e": {
+      "ground": [
+        "earth"
+      ]
+    },
+    "r": {
+      "ground": [
+        "earth",
+        "world/paths/road"
+      ]
+    },
+    "N": {
+      "ground": [
+        "earth",
+        "world/paths/road"
+      ],
+      "gate": "north"
+    },
+    "w": {
+      "ground": [
+        "earth",
+        "plans/pond/water"
+      ],
+      "feature": "pond"
+    },
+    "F": {
+      "ground": [
+        "earth"
+      ],
+      "thing": "frame",
+      "feature": "frame"
+    },
+    "T": {
+      "ground": [
+        "earth"
+      ],
+      "feature": "tree"
+    },
+    "B": {
+      "ground": [
+        "earth"
+      ],
+      "thing": "lectern",
+      "feature": "book"
+    },
+    "s": {
+      "ground": [
+        "earth"
+      ],
+      "thing": "stone"
+    }
+  },
+  "features": {
+    "frame": {
+      "plan": "cards"
+    },
+    "pond": {
+      "plan": "pond",
+      "fed_by": "frame",
+      "each": 5,
+      "holds": 8,
+      "daily": 5,
+      "stock": {
+        "kohaku": 40,
+        "sanke": 25,
+        "showa": 18,
+        "ogon": 12,
+        "tancho": 5
+      }
+    },
+    "tree": {
+      "plan": "tree",
+      "of": "pond",
+      "holds": 16,
+      "plants": 6,
+      "sprite": "tree"
+    },
+    "book": {
+      "plan": "book",
+      "of": "pond"
+    }
+  }
+}

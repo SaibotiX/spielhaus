@@ -1,0 +1,447 @@
+#!/usr/bin/env bash
+# bin/spielhaus — the project's own command.
+#
+# spielhaus is a project of the server platform (https://github.com/SaibotiX/server), whose one command for every
+# project is `server`. This file is what the project keeps under its own name:
+#   - the general verbs (up, down, test, wire, secrets, status, logs, wake, sleep, update, heal, notify ...) are
+#     handed on to `server spielhaus <verb>`;
+#   - relay is this project's alone: the main tunnel's exit, which the tube room asks for;
+#   - doctor --static, config, new, enable and disable also run where there is no server (any checkout, on any
+#     machine with bash, jq and Docker Compose), with the room contract's tool in tools/contract.sh and the room
+#     template in tools/template/;
+#   - new, enable and disable change the checkout they are run in, never the one that runs on the server.
+# `bin/spielhaus help` lists every verb.
+# Output rule: this script prints names, counts and PASS/FAIL/SKIP lines, never a secret, an address, the
+# tailnet name or a library title.
+#
+# Settings (environment, all optional):
+#   SERVER_ACCOUNT   the server platform's account                  (default: server)
+#   SPIELHAUS_LIVE   the checkout that runs on the server           (default: <account home>/spielhaus/live)
+#   SERVER_BIN       the server platform's command                  (default: `server` on the PATH, else
+#                                                                     <account home>/server/live/bin/server)
+#   SERVER_STATE     the server platform's state folder (its lock)  (default: <account home>/server/.generated)
+set -Eeuo pipefail
+trap 'echo "spielhaus: FAIL at line $LINENO in ${FUNCNAME[0]:-main} (${VERB:-no verb})" >&2' ERR
+umask 022
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$ROOT"
+PROJECT=spielhaus                        # the project's name in the server's list of projects
+ACCOUNT=${SERVER_ACCOUNT:-server}        # the server platform's one account
+ACCOUNT_HOME=$(getent passwd "$ACCOUNT" 2>/dev/null | cut -d: -f6 || true)
+[[ -n $ACCOUNT_HOME ]] || ACCOUNT_HOME=/nonexistent
+GEN=.generated
+CURL_IMAGE=curlimages/curl:8.22.0        # the helper image of the relay's own look at the exit
+VERB=${1:-help}
+# The checkout that runs the project on the server. Any other copy checks and edits, and runs nothing.
+HOUSE=${SPIELHAUS_LIVE:-$ACCOUNT_HOME/$PROJECT/live}
+ON_SERVER=0; [[ -d /etc/server && $ROOT == "$HOUSE" ]] && ON_SERVER=1   # /etc/server marks the server platform's machine
+# The server platform's command: SERVER_BIN, else on the path, else in the platform's own checkout.
+SERVER=${SERVER_BIN:-$(command -v server 2>/dev/null || true)}
+[[ -n $SERVER ]] || SERVER=$ACCOUNT_HOME/server/live/bin/server
+SERVER_GEN=${SERVER_STATE:-$ACCOUNT_HOME/server/.generated}
+# The room contract's tool and the room template: part of this repository.
+CONTRACT=$ROOT/tools/contract.sh
+TEMPLATE=$ROOT/tools/template
+# This project's line in the server's list of projects, as the contract tool wants it.
+TUNNELS=(tunnel browser-tunnel)
+SEALED=(data/library data/library/downloads)
+
+if ((ON_SERVER)) && [[ -f .env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
+if ((ON_SERVER)) && [[ $(id -un) != "$ACCOUNT" ]]; then
+  echo "spielhaus: run as the $ACCOUNT account (sudo -iu $ACCOUNT)" >&2; exit 1
+fi
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+say() { printf '%s\n' "$*"; }
+warn() { printf 'WARN %s\n' "$*" >&2; }
+die() { printf 'spielhaus: %s\n' "$*" >&2; exit 1; }
+require_server() { ((ON_SERVER)) || die "'$VERB' runs on the server, from the project's own checkout ($HOUSE); anywhere else only config, doctor --static, new, enable, disable and help run"; }
+in_list() { local x=$1; shift; local i; for i in "$@"; do [[ $i == "$x" ]] && return 0; done; return 1; }
+server() { [[ -x $SERVER ]] || die "the server's command is not there ($SERVER)"; "$SERVER" "$PROJECT" "$@"; }   # the server's command, for this project
+notify_operator() { server notify "$1" "$2"; }
+
+take_lock() {                                                 # the server's one lock: the relay changes what every room of the tunnel stands on
+  [[ ${SERVER_LOCKED:-} == 1 || ${SPIELHAUS_LOCKED:-} == 1 ]] && return 0
+  exec 9>"$SERVER_GEN/lock"
+  flock -w 900 9 || die "another command holds the server's lock"
+  export SERVER_LOCKED=1 SPIELHAUS_LOCKED=1
+}
+ensure_dirs() { install -d -m 700 "$GEN" "$GEN/logs" "$GEN/counters"; }
+
+# rooms ----------------------------------------------------------------------
+all_rooms() {
+  local d
+  for d in rooms/*/; do
+    d=${d%/}; d=${d#rooms/}
+    [[ -f rooms/$d/room.json ]] && echo "$d"
+  done
+  return 0
+}
+room_exists() { [[ -f rooms/$1/room.json ]]; }
+rj() { jq -r "$2" "rooms/$1/room.json"; }                     # rj <room> <jq filter>
+is_enabled() { [[ ! -e rooms/$1/.disabled ]]; }                # no .disabled marker
+enabled_rooms() { local r; for r in $(all_rooms); do is_enabled "$r" && echo "$r"; done; return 0; }
+
+container_state() {                                           # healthy | unhealthy | starting | running | exited | missing ...
+  local st
+  st=$(docker inspect -f '{{if and .State.Running .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$1" 2>/dev/null) || st=''
+  [[ -n $st ]] && printf '%s\n' "$st" || echo missing
+}
+present() { [[ $(container_state "$1") != missing ]]; }
+in_ns() { docker run --rm --network "container:$1" "$CURL_IMAGE" "${@:2}"; }        # curl inside a container's namespace
+# the main tunnel's control API (loopback inside the namespace); the key reaches curl as a -K config on stdin
+# (printf is a builtin), never in any argv
+tunnel_put() {                                                # tunnel_put <tunnel> <path> <json>
+  printf 'header = "X-API-Key: %s"\n' "${TUNNEL_API_KEY:-}" | docker run --rm -i --network "container:spielhaus-$1" "$CURL_IMAGE" -fsS -m 15 -K - -X PUT -H 'Content-Type: application/json' -d "$3" "http://127.0.0.1:8000$2" 2>/dev/null
+}
+heal_log() { echo "$(date -Is) $1 $2" >> "$GEN/heal.log"; }   # the project's heal log: the server's heal writes the same file
+
+# ---------------------------------------------------------------------------
+# relay: the main tunnel's exit
+# gluetun picks a relay at random from TUNNEL_SERVER_COUNTRIES every time its
+# VPN starts, and its control server has no route to choose one. A "hop" is
+# therefore the VPN stopped and started inside gluetun (the step of test core
+# item 5): the tunnel container and every room keep running, their connections
+# drop for some seconds. After a hop the probe.sh of the rooms in the namespace
+# say whether the new exit is accepted (tube asks YouTube). What was seen is
+# remembered for 24 h in .generated/counters/relays.tsv (hostname, country,
+# city, PASS|FAIL, epoch); a relay refused within 24 h is hopped over without a
+# probe. A relay is named by a short hash of its exit address, never by the
+# address itself. Every
+# function here is errexit-safe: heal calls them. A hop cuts every room of the
+# tunnel, so nothing here runs by itself unless somebody is inside a room that
+# asks (probe.sh --present): no probe, no log read, no hop while the room is
+# empty. `relay hop` and `relay find` are the operator's own word and always run.
+# ---------------------------------------------------------------------------
+relay_probes() {                                              # relay_probes <tunnel>: the enabled rooms of that namespace that have a probe.sh
+  local r
+  for r in $(enabled_rooms); do
+    if [[ -f rooms/$r/probe.sh && $(rj "$r" '.namespace // ""') == "$1" ]]; then echo "$r"; fi
+  done
+  return 0
+}
+tunnel_get() {                                                # tunnel_get <tunnel> <path>: the key reaches curl as a -K config on stdin, never in any argv
+  printf 'header = "X-API-Key: %s"\n' "${TUNNEL_API_KEY:-}" | docker run --rm -i --network "container:spielhaus-$1" "$CURL_IMAGE" -fsS -m 20 -K - "http://127.0.0.1:8000$2" 2>/dev/null
+}
+relay_live() {                                                # relay_live <tunnel>: "<relay id>\t<country>\t<city>" of the current exit from gluetun's own public-IP lookup (three tries), empty when unknown; the id is a hash of the address, never the address
+  local out ip cty city
+  for _ in 1 2 3; do
+    out=$(tunnel_get "$1" /v1/publicip/ip | jq -r 'select((.public_ip // "") != "") | [.public_ip, (.country // "?"), (.city // "?")] | map(tostring) | join("\t")' 2>/dev/null || true)
+    if [[ -n $out ]]; then
+      IFS=$'\t' read -r ip cty city <<<"$out" || true
+      printf 'exit-%s\t%s\t%s\n' "$(printf '%s' "$ip" | sha256sum | cut -c1-12)" "$cty" "$city"
+      return 0
+    fi
+    sleep 5
+  done
+  return 0
+}
+relay_memory() {                                              # relay_memory [PASS|FAIL]: the relays seen within 24 h, one "<host>\t<country>\t<city>\t<verdict>\t<epoch>" line each
+  [[ -s $GEN/counters/relays.tsv ]] || return 0
+  awk -F'\t' -v v="${1:-}" -v c="$(( $(date +%s) - 86400 ))" '$5 >= c && (v == "" || $4 == v)' "$GEN/counters/relays.tsv" || true
+}
+relay_known() { relay_memory | awk -F'\t' -v h="$1" '$1 == h {print $4}' || true; }   # relay_known <hostname>: PASS or FAIL when seen within 24 h, else nothing
+relay_remember() {                                            # relay_remember <hostname> <country> <city> <PASS|FAIL>: one line per relay, the newest verdict wins
+  local f=$GEN/counters/relays.tsv tmp
+  install -d -m 700 "$GEN/counters"
+  tmp=$(mktemp -p "$GEN/counters")
+  { if [[ -s $f ]]; then awk -F'\t' -v h="$1" '$1 != h' "$f"; fi; printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$(date +%s)"; } > "$tmp" || true
+  mv -f "$tmp" "$f"
+}
+relay_counter() { local v; v=$(cat "$GEN/counters/$1" 2>/dev/null || true); if [[ $v =~ ^[0-9]+$ ]]; then echo "$v"; else echo 0; fi; }   # relay_counter <name>: a number, 0 when missing
+relay_ago() {                                                 # relay_ago <epoch>: "never" | "N min ago" | "N h ago"
+  local d; (( $1 > 0 )) || { echo never; return 0; }
+  d=$(( $(date +%s) - $1 )); if (( d < 3600 )); then echo "$((d / 60)) min ago"; else echo "$((d / 3600)) h ago"; fi
+}
+relay_present() {                                             # relay_present <tunnel>: 0 when somebody is inside a room of that namespace that has a probe.sh (its --present), else 1
+  local r
+  for r in $(relay_probes "$1"); do
+    if bash "rooms/$r/probe.sh" --present >/dev/null 2>&1; then return 0; fi
+  done
+  return 1
+}
+relay_probe() {                                               # relay_probe <tunnel> [args...]: every probe.sh of the namespace, with those args; 0 = all PASS, 1 = a FAIL, 2 = no probe
+  local t=$1 r n=0 bad=0 lines line
+  for r in $(relay_probes "$t"); do
+    n=$((n + 1))
+    lines=$(bash "rooms/$r/probe.sh" "${@:2}" 2>&1 | grep -E '^(PASS|FAIL|SKIP) ' || true)
+    [[ -n $lines ]] || lines="FAIL $r probe.sh printed no PASS or FAIL line"
+    while IFS= read -r line; do say "  $line"; if [[ $line == FAIL* ]]; then bad=1; fi; done <<<"$lines"
+  done
+  ((n)) || return 2
+  ((bad == 0))
+}
+relay_undo() {                                                # the trap of a hop: never leave the VPN stopped
+  [[ -n ${RELAY_UNDO:-} ]] || return 0
+  tunnel_put "$RELAY_UNDO" /v1/vpn/status '{"status":"running"}' >/dev/null 2>&1 || true
+  RELAY_UNDO=''
+}
+relay_hop() {                                                 # relay_hop <tunnel>: stop and start the VPN inside gluetun, then wait up to 90 s for its health server; 0 when back
+  local t=$1 i
+  RELAY_UNDO=$t; trap relay_undo EXIT; trap 'relay_undo; exit 130' INT TERM HUP
+  tunnel_put "$t" /v1/vpn/status '{"status":"stopped"}' >/dev/null || { RELAY_UNDO=''; trap - EXIT INT TERM HUP; return 1; }
+  sleep 5
+  tunnel_put "$t" /v1/vpn/status '{"status":"running"}' >/dev/null || return 1   # the trap tries once more at exit
+  RELAY_UNDO=''; trap - EXIT INT TERM HUP
+  for ((i = 0; i < 30; i++)); do
+    if docker exec "spielhaus-$t" wget -q -O /dev/null -T 5 http://127.0.0.1:9999 2>/dev/null; then return 0; fi
+    sleep 3
+  done
+  return 1
+}
+relay_try() {                                                 # relay_try <tunnel>: one hop, then the probes; one line; 0 PASS, 1 FAIL, 2 skipped (refused within 24 h), 3 no exit
+  local t=$1 live host='' cty='' city='' v rc=0
+  relay_hop "$t" || { say "relay $t: the VPN did not come back within 90 s after the hop"; return 3; }
+  live=$(relay_live "$t"); IFS=$'\t' read -r host cty city <<<"$live" || true
+  [[ -n $host ]] || { say "relay $t: exit unknown after the hop (the tunnel's control server did not answer)"; return 3; }
+  if [[ $(relay_known "$host") == FAIL ]]; then say "relay $t: $host ($city, $cty): refused within the last 24 h, hopping on"; return 2; fi
+  if relay_probe "$t"; then rc=0; else rc=$?; fi
+  case $rc in 0) v=PASS;; 2) v=PASS; say "  no room in $t has a probe.sh: any exit passes";; *) v=FAIL;; esac
+  relay_remember "$host" "$cty" "$city" "$v"
+  say "relay $t: $host ($city, $cty): $v"
+  if [[ $v == PASS ]]; then date +%s > "$GEN/counters/relay-last-$t"; return 0; fi
+  return 1
+}
+relay_hop_until() {                                           # relay_hop_until <tunnel> <tries>: hop until the probes pass; tries counts probed relays (a relay refused within 24 h is skipped and costs no try; at most 3 × tries hops in all); 0 on a passing exit
+  local t=$1 tries=$2 probed=0 hops=0 rc
+  while (( probed < tries && hops < tries * 3 )); do
+    hops=$((hops + 1))
+    if relay_try "$t"; then return 0; else rc=$?; fi
+    if [[ $rc != 2 ]]; then probed=$((probed + 1)); fi
+  done
+  say "relay $t: no exit passed ($probed relay(s) probed, $hops hops)"
+  rm -f "$GEN/counters/relay-last-$t"                         # the exit is unverified: heal's next run is due at once
+  return 1
+}
+relay_find() {                                                # relay_find <tunnel> <K> [seconds]: hop until K relays passed within 24 h (at most 5 hops per relay wanted, or the time budget), ending on one that passes
+  local t=$1 k=$2 budget=${3:-0} i=0 n live host start tries
+  tries=$((k * 5))
+  start=$(date +%s)
+  n=$(relay_memory PASS | grep -c . || true)
+  say "relay $t: $n relay(s) passed within the last 24 h; looking for $k, at most $tries hops$(if ((budget)); then echo " or $budget s"; fi)"
+  while (( n < k && i < tries )); do
+    if (( budget > 0 && $(date +%s) - start >= budget )); then say "relay $t: the time budget of $budget s is used"; break; fi
+    i=$((i + 1))
+    relay_try "$t" || true
+    n=$(relay_memory PASS | grep -c . || true)
+  done
+  live=$(relay_live "$t"); host=${live%%$'\t'*}
+  if [[ -z $host || $(relay_known "$host") != PASS ]]; then relay_hop_until "$t" "${RELAY_HOP_TRIES:-8}" || return 1; fi
+  say "relay $t: $n relay(s) known to pass: $(relay_memory PASS | cut -f1 | tr '\n' ' ')"
+}
+relay_rotate() {                                              # relay_rotate <tunnel>: heal's step (d), only while somebody is in a room that asks; returns 1 when it hopped (step (e) then waits for the next run)
+  local t=$1 mins=${RELAY_ROTATE_MINUTES:-60} tries=${RELAY_HOP_TRIES:-8} now last fail wait reason=''
+  [[ $mins =~ ^[0-9]+$ && $tries =~ ^[0-9]+$ ]] || return 0
+  (( mins > 0 )) || return 0                                  # 0 = the exit is never checked or hopped by itself
+  [[ -n $(relay_probes "$t") ]] || return 0                   # no room of this namespace asks for a clean exit
+  [[ $(container_state "spielhaus-$t") == healthy ]] || return 0
+  relay_present "$t" || return 0                              # the room is empty: nothing is asked, nothing hops, no room loses its connections
+  now=$(date +%s); last=$(relay_counter "relay-last-$t"); fail=$(relay_counter "relay-fail-$t")
+  wait=$(( mins > 30 ? mins : 30 ))                           # after a round without a clean exit, wait this long before the next
+  (( now - fail >= wait * 60 )) || return 0
+  if (( now - last >= mins * 60 )); then                      # the last look is older than mins: ask live, and hop only when the exit is refused
+    if relay_probe "$t" >/dev/null; then
+      # the exit passes and is kept; what failed on a refusal meanwhile is queued again by step (e)
+      if (( last > 0 )) && ! relay_probe "$t" --since "$last" >/dev/null; then echo 0 > "$GEN/counters/relay-recover-$t"; fi
+      echo "$now" > "$GEN/counters/relay-last-$t"; heal_log "spielhaus-$t" "relay: asked after $mins min, the exit passes, kept"
+      return 0
+    fi
+    reason="refused when asked after $mins min"
+  elif ! relay_probe "$t" --since "$last" >/dev/null; then reason="a refusal since the last look"
+  else return 0; fi
+  heal_log "spielhaus-$t" "relay: hopping ($reason)"
+  if relay_hop_until "$t" "$tries"; then
+    heal_log "spielhaus-$t" "relay: hopped ($reason)"; rm -f "$GEN/counters/relay-fail-$t"; echo 0 > "$GEN/counters/relay-recover-$t"
+  else
+    echo "$now" > "$GEN/counters/relay-fail-$t"; heal_log "spielhaus-$t" "relay: no clean exit ($tries relays probed, $reason)"
+    notify_operator "relay: no clean exit" "$t: no relay passed the rooms' probes ($tries probed, $reason); the next round in $wait min; bin/spielhaus relay status" || true
+  fi
+  return 1
+}
+relay_recover() {                                             # relay_recover <tunnel>: heal's step (e): after a hop that passed, the rooms queue again what failed because of the old exit, one batch per run, at most ten runs
+  local t=$1 runs lines f
+  f=$GEN/counters/relay-recover-$t
+  [[ -e $f ]] || return 0
+  [[ $(container_state "spielhaus-$t") == healthy ]] || return 0
+  runs=$(relay_counter "relay-recover-$t"); runs=$((runs + 1))
+  lines=$(relay_probe "$t" --recover || true)
+  if grep -qE ' recover: [0-9]+ of [1-9]' <<<"$lines" && (( runs < 10 )); then
+    echo "$runs" > "$f"; heal_log "spielhaus-$t" "relay: $(grep -oE 'recover: [0-9]+ of [0-9]+' <<<"$lines" | head -1 || true) (run $runs)"
+  else rm -f "$f"; fi
+}
+relay_status_line() {                                         # relay_status_line <tunnel>: one line for status and summary (names, counts and ages; never an address)
+  local t=$1 live host='' cty='' city='' v='' e='' mins=${RELAY_ROTATE_MINUTES:-60}
+  live=$(relay_live "$t"); IFS=$'\t' read -r host cty city <<<"$live" || true
+  if [[ -n $host ]]; then
+    IFS=$'\t' read -r v e <<<"$(relay_memory | awk -F'\t' -v h="$host" '$1 == h {print $4 "\t" $5}' || true)" || true
+    printf '%s (%s, %s): %s; ' "$host" "$city" "$cty" "${v:-unverified}${v:+ $(relay_ago "${e:-0}")}"
+  else printf 'exit unknown; '; fi
+  printf '24 h: %s passed, %s refused; last look %s; asked every %s min while somebody is in the room, %s hops at most\n' \
+    "$(relay_memory PASS | grep -c . || true)" "$(relay_memory FAIL | grep -c . || true)" "$(relay_ago "$(relay_counter "relay-last-$t")")" "$mins" "${RELAY_HOP_TRIES:-8}"
+}
+cmd_relay() {                                                 # relay hop [N] | find [K] | status | rotate; the main tunnel only
+  require_server; take_lock; ensure_dirs
+  local t=tunnel sub=${1:-} n=${2:-} host cty city v e
+  [[ -z $n || $n =~ ^[1-9][0-9]*$ ]] || die "relay $sub takes a number"
+  present "spielhaus-$t" || die "the $t container is missing (bin/spielhaus up)"
+  case $sub in
+    hop|find) [[ $(container_state "spielhaus-$t") == healthy ]] || die "$t is not healthy (bin/spielhaus status)";;
+  esac
+  case $sub in
+    hop) relay_hop_until "$t" "${n:-${RELAY_HOP_TRIES:-8}}" || return 1
+         echo 0 > "$GEN/counters/relay-recover-$t"; relay_recover "$t";;
+    find) relay_find "$t" "${n:-${RELAY_FIND:-5}}" || return 1
+          echo 0 > "$GEN/counters/relay-recover-$t"; relay_recover "$t";;
+    # rotate: what the tube room's tick asks for with every heal, while somebody is in the room: hop to another
+    # relay when the room's probe saw a refusal since the last look, and ask live every RELAY_ROTATE_MINUTES (a
+    # passing exit is kept); after a hop that passed, let the rooms queue again what failed because of the old
+    # exit, one batch per run. A run that hopped leaves that to the next.
+    rotate) if relay_rotate "$t"; then relay_recover "$t"; fi;;
+    status)
+      say "relay $t: $(relay_status_line "$t")"
+      while IFS=$'\t' read -r host cty city v e; do if [[ -n $host ]]; then say "  $host ($city, $cty): $v $(relay_ago "$e")"; fi; done < <(relay_memory | sort -t$'\t' -k4,4 -k5,5nr)
+      say "relay $t: hops are logged in $GEN/heal.log (relay: ...); the countries are TUNNEL_SERVER_COUNTRIES in .env";;
+    *) die "relay hop [tries] | find [count] | status | rotate";;
+  esac
+}
+
+# ---------------------------------------------------------------------------
+# doctor and config: the server's for this project; where there is no server, the room contract's tool alone
+# ---------------------------------------------------------------------------
+contract_run() {                                              # the room contract's static half with this project's values; its raw output
+  env -i PATH="$PATH" HOME="${HOME:-/nonexistent}" bash "$CONTRACT" --project "$PROJECT" --kind trusted --folder . --state inside --prefix '' \
+    --doors main,documents,notify --tunnels "$(IFS=,; echo "${TUNNELS[*]}")" --sealed "$(IFS=,; echo "${SEALED[*]}")" "$ROOT" 2>&1
+}
+contract_static() {                                           # the same, as doctor lines; returns the count of problems
+  local cout crc=0 cline n=0
+  [[ -f $CONTRACT ]] || { echo "doctor: FAIL the room contract's tool is missing ($CONTRACT)"; return 1; }
+  cout=$(contract_run) || crc=$?
+  while IFS= read -r cline; do
+    case $cline in
+      'contract: FAIL '*) echo "doctor: FAIL ${cline#contract: FAIL }"; n=$((n + 1));;
+      'contract: note: '*) say "doctor: note: ${cline#contract: note: }";;
+    esac
+  done <<<"$cout"
+  case $crc in 0|1) ;; *) echo "doctor: FAIL the room contract could not be checked (the tool ended with $crc)"; n=$((n + 1));; esac
+  return "$n"
+}
+cmd_doctor() {
+  local static=0 n=0 rc=0
+  [[ ${1:-} == --static ]] && static=1
+  ((ON_SERVER)) || static=1
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git check-ignore -q notes/inputs.env 2>/dev/null || { echo "doctor: FAIL notes/ is not git-ignored"; n=$((n + 1)); }
+  fi
+  if ((static)); then
+    contract_static || n=$((n + $?))
+    ((ON_SERVER)) || say "doctor: static checks only (not the project's checkout on the server)"
+    if ((n)); then echo "doctor: $n problem(s)"; return 1; fi
+    say "doctor: clean ($(all_rooms | wc -l) room(s), $(enabled_rooms | wc -l) enabled)"
+    return 0
+  fi
+  server doctor || rc=$?
+  if ((n)); then echo "doctor: $n problem(s) of the project's own (above)"; return 1; fi
+  return "$rc"
+}
+cmd_config() {
+  if ((ON_SERVER)); then server config; return; fi
+  [[ -f $CONTRACT ]] || die "the room contract's tool is missing ($CONTRACT)"
+  contract_run | grep -q 'cannot read the rooms' && die "docker compose cannot read the rooms' files (bin/spielhaus doctor --static says why)"
+  say "config: compose files are valid ($(enabled_rooms | wc -l) enabled room(s))"
+  say "config: the routes are checked on the server (only the server runs Caddy): up does it there before anything is loaded"
+}
+
+# ---------------------------------------------------------------------------
+# new, enable, disable: they change the checkout they are run in
+# ---------------------------------------------------------------------------
+cmd_enable() { local r=${1:-}; if [[ -z $r ]] || ! room_exists "$r"; then die "enable <room>"; fi; rm -f "rooms/$r/.disabled"; say "enabled $r (run bin/spielhaus up on the server)"; }
+cmd_disable() {                                               # disable <room> [--force]: refuses while an enabled room needs it, unless --force
+  local r=${1:-} force=0 d; local -a deps=()
+  if [[ -z $r ]] || ! room_exists "$r"; then die "disable <room> [--force]"; fi
+  [[ ${2:-} == --force ]] && force=1
+  for d in $(enabled_rooms); do
+    [[ $d == "$r" ]] && continue
+    jq -e --arg n "$r" '(.needs // []) | index($n) != null' "rooms/$d/room.json" >/dev/null && deps+=("$d")
+  done
+  if ((${#deps[@]})); then
+    warn "enabled room(s) that need $r: ${deps[*]}; their wire.sh will FAIL on every up until they are disabled too"
+    ((force)) || die "disable $r refused; disable those first, or run disable $r --force"
+  fi
+  : > "rooms/$r/.disabled"; say "disabled $r (the next plain 'up' removes its containers; data/$r stays)"
+}
+cmd_new() {
+  local r=${1:-}
+  [[ $r =~ ^[a-z][a-z0-9-]*$ ]] || die "new <room>: lowercase letters, digits and dashes"
+  in_list "$r" rooms dashboard ops server hallway caddy && die "'$r' is a reserved name"
+  [[ -e rooms/$r ]] && die "rooms/$r exists"
+  [[ -d $TEMPLATE ]] || die "the room template is missing ($TEMPLATE)"
+  cp -r "$TEMPLATE" "rooms/$r"
+  # the room's variables are its name upper-cased with dashes as underscores (my-room: MY_ROOM_API_KEY; a lower-case or
+  # dashed name would never be generated, and ${my-room_KEY} expands silently to a constant); NAME_ marks them in the template
+  local v=${r^^}; v=${v//-/_}
+  find "rooms/$r" -type f -exec sed -i -e "s/NAME_/@VARPREFIX@_/g" -e "s/NAME/$r/g" -e "s/@VARPREFIX@/$v/g" -e "s/PROJECT/$PROJECT/g" {} +
+  say "created rooms/$r from the template. Now: edit compose.yaml, Caddyfile, room.json, init.sh, wire.sh and test.sh, and add a README.md."
+}
+cmd_help() {
+  cat <<'EOF'
+bin/spielhaus <verb> — the project's own command; the general verbs are the server platform's (`server spielhaus <verb>`)
+
+  up [room]              start or apply changes: the room contract, init.sh, containers, wire.sh, routes; up <room>
+                         runs every enabled room's init.sh first, then starts and wires only the room and what it needs
+  down [room]            stop the project's rooms and tunnels, or one room (the hallway is the server's and stays)
+  update [room]          the pinned images pulled again, the leak tests, a message when something changed
+  logs <room> [--tail N] [-f]   the last 100 lines by default
+  status                 the project's containers, health, memory, disk, the tunnels' exits, the relay
+  test <room|all|core> [--e2e|--full|--subset]   PASS/FAIL/SKIP lines and one RESULT line
+  wire <room|all>        run wire.sh only
+  secrets init [--force] | show [--reveal] | rotate <room> | check
+  inputs                 the operator's inputs, from standard input into notes/inputs.env on the server
+                         (ssh server@<server> 'server spielhaus inputs' < notes/inputs.env)
+  pull                   bring the checkout that runs to what was pushed
+  heal                   restart unhealthy rooms, at most one tunnel restart per hour; then every room's own
+                         tick.sh (the tube room looks at the main tunnel's exit there while somebody is in it, the two
+                         stores rescan once an hour, the torrents room keeps the disk from filling)
+  relay hop [N]          hop the main tunnel to another relay until the rooms' probes pass (tube asks YouTube), N relays probed at most
+  relay find [K]         hop until K relays passed within 24 h, ending on one that passes
+  relay status           the current relay and its verdict, the relays seen in 24 h
+  relay rotate           what the tube room's tick runs: hop only when the exit was refused while somebody is in the room
+  notify <title> <message>   one message to your devices through the notify room (a title repeats at most every 6 h)
+  config                 whether the compose files and the routes are valid
+  doctor [--static]      the room contract, and on the server what people forget
+  new <room>             copy the room template (tools/template) to rooms/<room>
+  enable|disable <room>  marker files; disable removes the room's containers at the next plain up
+                         (disable refuses while an enabled room needs it; --force disables anyway)
+  wake|sleep <room>      start or stop an .ondemand room
+  help                   this text
+What belongs to the whole server has its own verbs there (`server help`): the summary and the audit, the disk
+warnings, the hallway, the machine's hardening, every project in turn.
+Outside the project's checkout on the server, only config, doctor --static, new, enable, disable and help run.
+EOF
+}
+
+# A verb called as `cmd_x || exit 1` runs without errexit (bash ignores set -e inside a command whose status is
+# tested) and without the ERR trap, so each step of such a verb checks its own result.
+case $VERB in
+  help|-h|--help) cmd_help;;
+  relay) cmd_relay "${@:2}" || exit 1;;
+  doctor) cmd_doctor "${2:-}" || exit 1;;
+  config) cmd_config || exit 1;;
+  new) cmd_new "${2:-}";;
+  enable) cmd_enable "${2:-}";;
+  disable) cmd_disable "${@:2}";;
+  status) require_server; server status; if present spielhaus-tunnel; then say "== relay: $(relay_status_line tunnel)"; fi;;
+  up) require_server; server up "${2:-}" || exit 1;;
+  update) require_server; server update "${2:-}" || exit 1;;
+  heal) require_server; server heal;;
+  logs) require_server; if [[ ${2:-} == caddy || ${2:-} == hallway ]]; then exec "$SERVER" logs "${@:3}"; fi; server logs "${@:2}";;
+  down|test|wire|secrets|inputs|notify|wake|sleep|pull|exec) require_server; server "$@" || exit 1;;
+  *) die "unknown verb '$VERB' (bin/spielhaus help)";;
+esac

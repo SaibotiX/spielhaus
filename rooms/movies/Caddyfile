@@ -1,0 +1,8 @@
+# rooms/movies/Caddyfile — route for the movies room (door: main).
+# Radarr is configured with /movies as its base path (RADARR__SERVER__URLBASE),
+# so the prefix is passed through unchanged. It lives in the tunnel's
+# namespace, so Caddy reaches it at the tunnel's container. No `log`.
+@movies path /movies /movies/*
+handle @movies {
+	reverse_proxy spielhaus-tunnel:7878
+}

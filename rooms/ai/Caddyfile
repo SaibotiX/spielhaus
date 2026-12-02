@@ -1,0 +1,16 @@
+# rooms/ai/Caddyfile — route for the AI room (door: documents, room.json).
+# The documents door, beside the hub. The hub's pages do not call the
+# room from the browser: the hub reaches it through the socket file
+# /link/ai.sock (no door, no port). The room is its own base path (/ai), so
+# the prefix is passed through. reverse_proxy carries the Terminal tab's
+# WebSocket (/ai/term/ws) as it is. The request_body fence is the coarse
+# second limit: an upload is at most 64 MB and the room answers 413 itself
+# before reading more; 80 MB leaves room for that answer. The room sends its
+# own Content-Security-Policy and nosniff. No `log` directive.
+@ai path /ai /ai/*
+handle @ai {
+	request_body {
+		max_size 80MB
+	}
+	reverse_proxy spielhaus-tunnel:8087
+}

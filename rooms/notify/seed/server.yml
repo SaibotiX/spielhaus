@@ -1,0 +1,19 @@
+# data/notify.config/server.yml — ntfy's whole configuration, rendered by
+# rooms/notify/init.sh from rooms/notify/seed/server.yml and .env on every
+# `up`. Do not edit the rendered file: the next `up` overwrites it. Change
+# the template (or .env) instead.
+# password-fingerprint: ${password_fingerprint}
+base-url: "https://${SPIELHAUS_HOST}:8443"
+listen-http: ":80"
+behind-proxy: true
+proxy-trusted-hosts: "172.29.2.2/32"
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "168h"
+auth-file: "/var/lib/ntfy/auth.db"
+auth-default-access: "deny-all"
+auth-users:
+  - "${NOTIFY_USER}:${password_hash}:user"
+auth-access:
+  - "${NOTIFY_USER}:spielhaus*:rw"
+auth-tokens:
+  - "${NOTIFY_USER}:${NOTIFY_TOKEN}:host scripts"

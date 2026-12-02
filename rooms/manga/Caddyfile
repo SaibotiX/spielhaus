@@ -1,0 +1,21 @@
+# rooms/manga/Caddyfile — route for the manga room (door: documents).
+# Suwayomi is told its prefix (JAVA_TOOL_OPTIONS sets server.webUISubpath to
+# /manga), so the prefix is passed through (`handle`, never `handle_path`):
+# the web UI, the GraphQL API (/manga/api/graphql, websockets included; Caddy
+# upgrades them by itself) and OPDS all live under /manga/. A bare /manga is
+# redirected to /manga/. The room sits in the second tunnel's namespace, so
+# Caddy reaches it at that tunnel's container, spielhaus-browser-tunnel:4567.
+# The one per-room header: a Content-Security-Policy that
+# lets the page load styles, fonts and images from the house only. Suwayomi's
+# web UI links its font stylesheet from a third-party font service in its own HTML, so no
+# setting removes it; the browser refuses that stylesheet before any request
+# leaves, and the page falls back to the system font. `'unsafe-inline'`
+# because the UI writes its styles into the page at runtime;
+# `frame-ancestors 'self'` repeats the gate's default, which Caddy adds only
+# when a route sets no policy of its own. No `log` directive.
+@manga path /manga /manga/*
+handle @manga {
+	header Content-Security-Policy "style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; frame-ancestors 'self'"
+	redir /manga /manga/
+	reverse_proxy spielhaus-browser-tunnel:4567
+}

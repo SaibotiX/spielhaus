@@ -1,0 +1,33 @@
+# rooms/files/compose.yaml — the files room: copyparty 1.20.24, your
+# file manager and WebDAV share over the library.
+# A plain room: no network_mode and no networks, so it lands on the internal
+# spielhaus-plain network with no route out. It runs as PUID:PGID with
+# every capability dropped. Paths are relative to the
+# repository root. Every copyparty setting lives in data/files/copyparty.conf,
+# which init.sh renders from rooms/files/seed/copyparty.conf on every `up`.
+services:
+  files:
+    image: copyparty/ac:1.20.24
+    container_name: spielhaus-files
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    environment:
+      - TZ=${TZ}
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./data/files:/cfg            # copyparty.conf, sessions, the index under hists/
+      - ./data/library:/library      # the whole library; copyparty exposes only seven subtrees, never downloads/
+    mem_limit: 192m
+    pids_limit: 512
+    stop_grace_period: 15s
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the image has no healthcheck of its own; its own wget probes copyparty under
+      # its prefix; ?reset answers 200 for anyone (the probe sends no login, and lf-url keeps it out of the log)
+      test: ["CMD-SHELL", "wget --spider -q 'http://127.0.0.1:3923/files/?reset=/._' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s

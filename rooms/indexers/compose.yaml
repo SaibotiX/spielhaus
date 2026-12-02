@@ -1,0 +1,43 @@
+# rooms/indexers/compose.yaml — the indexers room: Prowlarr 2.6.5, the
+# search that the stores use, in the main tunnel's namespace.
+# Paths are relative to the repository root. Prowlarr is
+# configured through PROWLARR__* variables: the application's name is the
+# prefix (an INDEXERS__ variable would be ignored); Forms login with
+# `Enabled` (never DisabledForLocalAddresses: every container is local).
+services:
+  indexers:
+    image: ghcr.io/linuxserver/prowlarr:2.6.5
+    container_name: spielhaus-indexers
+    restart: unless-stopped
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=002
+      - PROWLARR__SERVER__URLBASE=/indexers
+      - PROWLARR__SERVER__PORT=9696
+      - PROWLARR__AUTH__APIKEY=${INDEXERS_API_KEY}
+      - PROWLARR__AUTH__METHOD=Forms
+      - PROWLARR__AUTH__REQUIRED=Enabled
+      - PROWLARR__LOG__ANALYTICSENABLED=False
+      - PROWLARR__APP__INSTANCENAME=Indexers
+    volumes:
+      - ./data/indexers:/config
+    mem_limit: 384m
+    pids_limit: 512
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, KILL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer), then Prowlarr's ping
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:9999 && curl -fsS -o /dev/null http://127.0.0.1:9696/indexers/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s

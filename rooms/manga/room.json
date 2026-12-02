@@ -1,0 +1,17 @@
+{
+  "name": "manga",
+  "title": "Manga",
+  "description": "Pick manga. Chapters land in the Read room.",
+  "tier": 3,
+  "namespace": "browser-tunnel",
+  "door": "documents",
+  "ports": { "suwayomi": 4567 },
+  "ram_mb": 1024,
+  "needs": [],
+  "links": [
+    { "title": "Manga", "path": "/manga/" }
+  ],
+  "rotate": { "env": ["MANGA_PASSWORD"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/Suwayomi/Suwayomi-Server/releases"
+}

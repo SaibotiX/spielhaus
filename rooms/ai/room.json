@@ -1,0 +1,17 @@
+{
+  "name": "ai",
+  "title": "AI",
+  "description": "Use Claude Code in a terminal; run workflows.",
+  "tier": 2,
+  "namespace": "tunnel",
+  "door": "documents",
+  "ports": { "ai": 8087 },
+  "ram_mb": 1536,
+  "needs": [],
+  "links": [
+    { "title": "AI", "path": "/ai/" }
+  ],
+  "rotate": { "env": ["AI_PASSWORD", "AI_API_KEY"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+}

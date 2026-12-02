@@ -1,0 +1,17 @@
+# rooms/listen/Caddyfile — route for the listen room (door: main).
+# Navidrome takes /listen as its base path (ND_BASEURL), so the prefix is
+# passed through. The web UI logs in by the Remote-User header the identity gate
+# sets; the Subsonic API under /listen/rest/ must not, so client apps use the
+# Navidrome password: the first route removes the header and comes ahead of
+# the ordinary route. No `log` directive.
+@listen_rest path /listen/rest/*
+handle @listen_rest {
+	reverse_proxy spielhaus-listen:4533 {
+		header_up -Remote-User
+	}
+}
+
+@listen path /listen /listen/*
+handle @listen {
+	reverse_proxy spielhaus-listen:4533
+}

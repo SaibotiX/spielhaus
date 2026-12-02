@@ -1,0 +1,17 @@
+{
+  "name": "listen",
+  "title": "Listen",
+  "description": "Play the music library in the browser or an app.",
+  "tier": 1,
+  "namespace": "plain",
+  "door": "main",
+  "ports": { "navidrome": 4533 },
+  "ram_mb": 256,
+  "needs": [],
+  "links": [
+    { "title": "Listen", "path": "/listen/" }
+  ],
+  "rotate": { "env": [], "password": ["LISTEN_PASSWORD"] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/navidrome/navidrome/releases"
+}

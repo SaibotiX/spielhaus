@@ -1,0 +1,126 @@
+# rooms/ai/compose.yaml — the AI room: Claude Code on the server (on the
+# operator's claude.ai login), a web terminal, workflows that make one Claude
+# call per unit, and a job API for scripts. The hub reaches it only
+# through the link directory data/link (/link: the room listens on
+# /link/ai.sock, the hub on /link/hub.sock). The World room reaches it only
+# through the jobs door, data/ai.jobs (/jobs: the room listens on
+# /jobs/jobs.sock, where nothing but the job API's three calls is found;
+# the World room mounts the folder read-only and gets no key). Two services in the main
+# tunnel's namespace (network_mode: service:tunnel; the second, ai-relay,
+# is described below), so the room's calls out (the pinned Claude Code
+# package once, then Claude Code's own traffic) leave only through the VPN:
+#   ai   the room's own Python program (rooms/ai/app, the pages in
+#        rooms/ai/www, the framework in rooms/ai/framework) on port 8087 of
+#        the namespace (0.0.0.0); Caddy reaches it as spielhaus-tunnel:8087.
+# Claude Code is not in the image: the room fetches the pinned npm package
+# (AI_CLAUDE_VERSION, AI_CLAUDE_URL, AI_CLAUDE_SHA256) through the tunnel,
+# checks its SHA-256 and unpacks the binary to data/ai/bin (wire.sh asks for
+# it; the host never fetches). The optional PDF helper (AI_PYMUPDF_URL,
+# AI_PYMUPDF_SHA256) is fetched the same way into data/ai/pylib. Claude
+# Code's login lives in data/ai/home (mode 700). AI_PASSWORD and AI_API_KEY
+# guard the room (every sibling in the namespace shares the loopback) and
+# are removed from every process the room starts. The image has no curl or
+# wget: the healthcheck is one line of python3. Paths are relative to the
+# repository root. Runs as PUID:PGID with every capability dropped.
+#
+# The butler (rooms/butler, on the plain network) runs errands in the other
+# rooms and holds their keys; the room reaches it with the `butler` command
+# through its socket in data/butler/door, mounted read-only at /butler (the
+# room may open the socket, never replace it). The butler cannot open a
+# connection into this namespace, so a second service runs here:
+#   ai-relay  rooms/ai/app/relay/relay.py, a pipe with no key and no
+#             judgement: one socket file per room in data/butler/tunnel
+#             (mode 600 in a folder of mode 700), every byte passed on to
+#             that room's port on the loopback and the answer back. Only the
+#             relay and the butler mount that folder; it is NOT mounted into
+#             the ai service, so nothing in the AI room can use the relay.
+#             RELAY_TARGETS is the whole list of what the butler can reach in
+#             this namespace: neither the tunnel's control port nor the AI
+#             room itself is on it. Started as a dependency of ai (the
+#             house's `up` starts the services named after rooms).
+services:
+  ai:
+    image: python:3.14.8-slim-trixie
+    container_name: spielhaus-ai
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /app
+    # -B no byte-code files (the code is read-only), -E no PYTHON* variables,
+    # -s no user site directory
+    command: ["python3", "-B", "-E", "-s", "/app/main.py"]
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+      ai-relay:                            # the butler's way in; started with the room
+        condition: service_started
+    environment:
+      - TZ=${TZ}
+      - AI_DATA=/data
+      - AI_PASSWORD=${AI_PASSWORD}             # the page login; the room refuses to start when empty
+      - AI_API_KEY=${AI_API_KEY}               # bearer key for wire.sh and scripts
+      - AI_CLAUDE_VERSION=${AI_CLAUDE_VERSION} # the Claude Code pin: the version,
+      - AI_CLAUDE_URL=${AI_CLAUDE_URL}         # the npm package's address
+      - AI_CLAUDE_SHA256=${AI_CLAUDE_SHA256}   # and its SHA-256
+      - AI_PYMUPDF_URL=${AI_PYMUPDF_URL}       # the optional PDF helper's pin (empty = none)
+      - AI_PYMUPDF_SHA256=${AI_PYMUPDF_SHA256}
+      - AI_LINK=/link                          # the link to the hub: the room listens on /link/ai.sock
+      - AI_JOBS=/jobs                          # the jobs door: the job API alone on /jobs/jobs.sock
+    volumes:
+      - ./data/ai:/data
+      - ./rooms/ai/app:/app:ro
+      - ./rooms/ai/www:/www:ro
+      - ./rooms/ai/framework:/framework:ro
+      - ./data/link:/link                      # the link directory, shared with the hub (init.sh makes it)
+      - ./data/ai.jobs:/jobs                   # the jobs door's directory; the World room mounts it read-only
+      - ./data/butler/door:/butler:ro          # the butler's door: open its socket, never replace it
+    # a small noexec /tmp; Claude Code and the pipelines use /data/tmp
+    tmpfs:
+      - /tmp:size=128m,mode=1777,nosuid,nodev,noexec
+    mem_limit: 1536m                       # room.json ram_mb
+    pids_limit: 512
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer from 127.0.0.1:9999), then
+      # the room's own ping (200)
+      test: ["CMD", "python3", "-I", "-S", "-c", "import http.client as h, sys; c = h.HTTPConnection('127.0.0.1:9999', timeout=4); c.request('GET', '/'); c.getresponse(); d = h.HTTPConnection('127.0.0.1', 8087, timeout=4); d.request('GET', '/ai/ping'); sys.exit(0 if d.getresponse().status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  ai-relay:
+    image: python:3.14.8-alpine
+    container_name: spielhaus-ai-relay
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    # -I isolated, -S no site module, -B no byte-code files (read-only code)
+    command: ["python3", "-I", "-S", "-B", "/relay-app/relay.py"]
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+    environment:
+      - RELAY_DIR=/relay
+      # the whole list of what the butler can reach here: no control port, not the AI room
+      - RELAY_TARGETS=movies=7878,series=8989,music=8686,books=8787,indexers=9696,usenet=8085,torrents=8080,tube=8081,watch=8096
+    volumes:
+      - ./rooms/ai/app/relay:/relay-app:ro
+      - ./data/butler/tunnel:/relay            # the socket files, shared with the butler only (init.sh makes it)
+    mem_limit: 64m
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer from 127.0.0.1:9999), then
+      # every socket file must be there
+      test: ["CMD", "python3", "-I", "-S", "-B", "/relay-app/relay.py", "--check", "127.0.0.1:9999"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s

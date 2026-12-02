@@ -1,0 +1,10 @@
+# rooms/butler/Caddyfile — no route, on purpose (door: documents).
+# The butler has no page and no network port: its only door is the socket
+# file data/butler/door/butler.sock, mounted read-only into the AI room,
+# and whoever can open that socket may ask for any of its errands. A route
+# here would hand the same errands to anything that can reach Caddy, so
+# there is none, and room.json lists no port for one to point at. The file
+# exists because the room contract wants one in every room; the server
+# platform's `server` command copies it to the service door and, once
+# the room is wired, to the documents door, and a file of comments adds
+# nothing there. No `log` directive.

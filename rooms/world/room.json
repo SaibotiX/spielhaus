@@ -1,0 +1,23 @@
+{
+  "name": "world",
+  "title": "World",
+  "description": "A small world to walk, play and learn in.",
+  "tier": 2,
+  "namespace": "plain",
+  "door": "documents",
+  "ports": { "world": 8094 },
+  "ram_mb": 512,
+  "needs": [],
+  "links": [
+    { "title": "World", "path": "/world/" }
+  ],
+  "rotate": { "env": ["WORLD_PASSWORD", "WORLD_API_KEY"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://docs.python.org/release/3.14.8/whatsnew/changelog.html",
+  "version": "0.9.0",
+  "language": {
+    "ipadic.dat": "",
+    "jmdict-pos.dat": "57ceedf9249b6d2eb0f923f5318b7139981f8b5003c3d9a126cbca34fc8ce38a",
+    "word-levels.dat": "7fc77b4b3aaff254577d5e95d32ad576dde86db08f519fe56bb1eb4ec979981a"
+  }
+}

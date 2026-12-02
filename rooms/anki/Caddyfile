@@ -1,0 +1,24 @@
+# rooms/anki/Caddyfile — route for the Anki room (door: documents, as
+# room.json says: the room shows decks that can come from anybody). The room
+# lives in the main tunnel's namespace, so Caddy reaches it at the tunnel's
+# container, spielhaus-tunnel:8095. It is its own base path (/anki), so the
+# prefix is passed through.
+#
+# Two sizes of request body, as the coarse second limit behind the room's
+# own: a deck or collection package sent for import can be large (the room's
+# own limit is ANKI_UPLOAD_MAX_MB, 2048 unless changed in compose.yaml; this
+# line must stay above it), everything else is a note, a picture or a sound
+# for a note, or a small JSON body. The room sends its own
+# Content-Security-Policy and nosniff. No `log` directive.
+@anki path /anki /anki/*
+handle @anki {
+	@anki_package path /anki/api/files/upload
+	request_body @anki_package {
+		max_size 2100MiB
+	}
+	@anki_other not path /anki/api/files/upload
+	request_body @anki_other {
+		max_size 70MiB
+	}
+	reverse_proxy spielhaus-tunnel:8095
+}

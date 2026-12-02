@@ -1,0 +1,17 @@
+{
+  "name": "music",
+  "title": "Music",
+  "description": "Pick albums. They land in the Listen room.",
+  "tier": 1,
+  "namespace": "tunnel",
+  "door": "main",
+  "ports": { "lidarr": 8686 },
+  "ram_mb": 640,
+  "needs": [],
+  "links": [
+    { "title": "Music", "path": "/music" }
+  ],
+  "rotate": { "env": ["MUSIC_API_KEY"], "password": ["MUSIC_PASSWORD"] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/Lidarr/Lidarr/releases"
+}

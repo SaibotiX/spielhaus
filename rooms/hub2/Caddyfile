@@ -1,0 +1,13 @@
+# rooms/hub2/Caddyfile — route for the hub room (door: documents, because
+# the hub renders the uploaded documents). The hub is its own base
+# path (/hub), so the prefix is passed through. The request_body fence is
+# the coarse second upload limit; the hub's own check (413 before reading)
+# is the limit. The hub sends its own Content-Security-Policy and nosniff.
+# No `log` directive.
+@hub2 path /hub /hub/*
+handle @hub2 {
+	request_body {
+		max_size 64MB
+	}
+	reverse_proxy spielhaus-hub2:8090
+}

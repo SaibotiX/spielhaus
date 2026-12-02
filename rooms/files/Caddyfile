@@ -1,0 +1,20 @@
+# rooms/files/Caddyfile — route for the files room (door: documents).
+# copyparty is told its prefix (rp-loc: /files), so the prefix is passed
+# through. Files a torrent or a web page delivered must download, never
+# render in the browser on this origin: .html, .htm,
+# .xhtml, .svg, .xml and .js get `Content-Disposition: attachment`, except
+# copyparty's own interface under /files/.cpr/. `defer` sets the header when
+# the response is written, so it replaces any value copyparty sent. The
+# path matcher is case-insensitive. No `log` directive.
+@files path /files /files/*
+handle @files {
+	@files_active {
+		path *.html *.htm *.xhtml *.svg *.xml *.js
+		not path /files/.cpr/*
+	}
+	header @files_active {
+		Content-Disposition attachment
+		defer
+	}
+	reverse_proxy spielhaus-files:3923
+}

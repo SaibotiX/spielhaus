@@ -1,0 +1,43 @@
+# rooms/listen/compose.yaml — the listen room: Navidrome 0.64.1, the music
+# player for the library the music room fills.
+# A plain room: no network_mode, no networks, so it lands on the internal
+# spielhaus-plain network (no route out); Caddy reaches it as
+# spielhaus-listen:4533.
+# Paths are relative to the repository root. It runs as PUID:PGID
+# with every capability dropped.
+services:
+  listen:
+    image: ghcr.io/navidrome/navidrome:0.64.1
+    container_name: spielhaus-listen
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    environment:
+      - TZ=${TZ}
+      - ND_BASEURL=/listen
+      - ND_MUSICFOLDER=/music
+      - ND_DATAFOLDER=/data
+      - ND_SCANNER_SCHEDULE=@every 1h
+      - ND_SCANNER_PURGEMISSING=always
+      - ND_ENABLEINSIGHTSCOLLECTOR=false
+      - ND_ENABLEEXTERNALSERVICES=false
+      # the web UI logs in by the Remote-User header Caddy sets on the main
+      # door, trusted only from Caddy's address on spielhaus-plain
+      - ND_EXTAUTH_USERHEADER=Remote-User
+      - ND_EXTAUTH_TRUSTEDSOURCES=172.29.2.2/32
+      # encrypts the stored passwords (Subsonic token auth); never rotated
+      - ND_PASSWORDENCRYPTIONKEY=${LISTEN_ENCRYPTION_KEY}
+    volumes:
+      - ./data/listen:/data
+      - ./data/library/music:/music:ro
+    mem_limit: 256m
+    pids_limit: 512
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # a plain room probes its own URL, with the image's own wget
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4533/listen/app/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s

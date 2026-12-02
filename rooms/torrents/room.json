@@ -1,0 +1,17 @@
+{
+  "name": "torrents",
+  "title": "Torrents",
+  "description": "The torrent downloads: follow, pause, remove.",
+  "tier": 1,
+  "namespace": "tunnel",
+  "door": "main",
+  "ports": { "qbittorrent": 8080 },
+  "ram_mb": 1024,
+  "needs": [],
+  "links": [
+    { "title": "Torrents", "path": "/torrents/" }
+  ],
+  "rotate": { "env": [], "password": ["TORRENTS_PASSWORD"] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/qbittorrent/qBittorrent/releases"
+}

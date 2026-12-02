@@ -1,0 +1,21 @@
+{
+  "name": "koreader",
+  "title": "KOReader",
+  "description": "Read books; Japanese sentence by sentence.",
+  "tier": 2,
+  "namespace": "tunnel",
+  "door": "documents",
+  "ports": { "koreader": 8093 },
+  "ram_mb": 768,
+  "needs": [],
+  "links": [
+    { "title": "KOReader", "path": "/koreader/" }
+  ],
+  "rotate": { "env": ["KOREADER_PASSWORD", "KOREADER_API_KEY"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/koreader/koreader/releases",
+  "app": {
+    "version": "v2026.07.2-320-g01ccbd7_2026-11-09",
+    "sha256": "d3590dfd91230aa746416012c7f95faf1ad221ce4286336fb212b948cdfccaaf"
+  }
+}

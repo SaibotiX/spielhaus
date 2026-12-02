@@ -1,0 +1,13 @@
+# rooms/vlc/Caddyfile — route for the VLC room (door: documents, as
+# room.json says: the room plays films that came from the internet). The
+# room is its own base path (/vlc), so the prefix is passed
+# through. Nothing is uploaded here: the request_body fence is the coarse
+# second limit behind the room's own (a login form, a small JSON body). The
+# room sends its own Content-Security-Policy and nosniff. No `log` directive.
+@vlc path /vlc /vlc/*
+handle @vlc {
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy spielhaus-vlc:8097
+}

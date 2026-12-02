@@ -1,0 +1,12 @@
+# rooms/torrents/Caddyfile — route for the torrents room (door: main).
+# qBittorrent cannot take a base path, so this is the one room that strips
+# the prefix (redir + handle_path). The WebUI's login
+# cookie is rewritten from path=/ to path=/torrents/ so it stays scoped to
+# this room (the three doors share one host name). Caddy
+# passes Host unchanged, which qBittorrent's host-header validation needs.
+redir /torrents /torrents/
+handle_path /torrents/* {
+	reverse_proxy spielhaus-tunnel:8080 {
+		header_down Set-Cookie "(?i)path=/(;|$)" "path=/torrents/$1"
+	}
+}

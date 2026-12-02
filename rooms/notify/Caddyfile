@@ -1,0 +1,13 @@
+# rooms/notify/Caddyfile — route for the notify room (door: notify,
+# https://<host>:8443/ → 127.0.0.1:8081).
+# This door carries ntfy alone, at its root: ntfy cannot run under a path,
+# so there is no /notify prefix and no named
+# matcher; the whole door is ntfy. The server platform's hallway imports this file into the
+# notify door only (never into the service door), inside the door's
+# matcher-less wrapper, and publishes it at once: ntfy's own accounts are
+# the login here. No extra proxy options: Caddy
+# already passes ntfy's streamed subscriptions (unknown length, event
+# stream, WebSocket) through without buffering. No `log` directive.
+handle {
+	reverse_proxy spielhaus-notify:80
+}

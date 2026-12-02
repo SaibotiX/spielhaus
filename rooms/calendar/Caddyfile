@@ -1,0 +1,9 @@
+# rooms/calendar/Caddyfile — route for the calendar room (door: main).
+# Radicale is told its prefix with `[server] script_name = /calendar` in its
+# configuration, so the prefix is passed through. The
+# named matcher stops at the path boundary on purpose (a bare `/calendar*`
+# would also match `/calendar-other`). No `log` directive.
+@calendar path /calendar /calendar/*
+handle @calendar {
+	reverse_proxy spielhaus-calendar:5232
+}

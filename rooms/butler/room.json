@@ -1,0 +1,15 @@
+{
+  "name": "butler",
+  "title": "Butler",
+  "description": "Runs errands in the other rooms for the AI room: wants films, series, music and books, follows the downloads, starts scans. It keeps the rooms' keys, so the AI never holds one. Not a page to visit.",
+  "tier": 2,
+  "namespace": "plain",
+  "door": "documents",
+  "ports": {},
+  "ram_mb": 96,
+  "needs": ["ai"],
+  "links": [],
+  "rotate": { "env": [], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://docs.python.org/3.14/whatsnew/changelog.html"
+}

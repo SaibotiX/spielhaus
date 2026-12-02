@@ -1,0 +1,17 @@
+{
+  "name": "read",
+  "title": "Read",
+  "description": "Read books and manga in the browser or an app.",
+  "tier": 2,
+  "namespace": "plain",
+  "door": "documents",
+  "ports": { "kavita": 5000 },
+  "ram_mb": 512,
+  "needs": [],
+  "links": [
+    { "title": "Read", "path": "/read/" }
+  ],
+  "rotate": { "env": [], "password": ["READ_PASSWORD"] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/Kareadita/Kavita/releases"
+}

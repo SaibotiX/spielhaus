@@ -1,0 +1,17 @@
+{
+  "name": "indexers",
+  "title": "Indexers",
+  "description": "The stores search here; you can fetch by hand.",
+  "tier": 1,
+  "namespace": "tunnel",
+  "door": "main",
+  "ports": { "prowlarr": 9696 },
+  "ram_mb": 384,
+  "needs": [],
+  "links": [
+    { "title": "Indexers", "path": "/indexers" }
+  ],
+  "rotate": { "env": ["INDEXERS_API_KEY"], "password": ["INDEXERS_PASSWORD"] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/Prowlarr/Prowlarr/releases"
+}

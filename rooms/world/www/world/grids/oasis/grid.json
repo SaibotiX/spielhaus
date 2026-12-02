@@ -1,0 +1,87 @@
+{
+  "title": "The oasis",
+  "rows": [
+    "              gggg",
+    "           gggggggggggggggggg",
+    "        ggggggggggggggggggggggg",
+    "      gggggggggggggggggggggggggg",
+    "   ggggggggggggggggggHgggggggggg",
+    "  ggggggggggggggggggDggggggggggg",
+    "  ggggggwwwwwwwgggggpggggggggggg",
+    " ggggggwwwwwwwwwggggrggggggggggg",
+    " gggggwwwwwwwwwwwgggrgggggggggggg",
+    "ggggggwwwwwwwwwwwgggrgggggggggggg",
+    "ggggggwwwwwwwwwwwrrrrrrrrgggggggg",
+    " gggggwwwwwwwwwwwrggggggrrrrrgggg",
+    " ggggggwwwwwwwwwgrggggggggggrrrrE",
+    " gggggggwwwwwwwggrggggggggggggggg",
+    "  gggggggggggggggrgggggggggggggg",
+    "  gggggggggggggggrggggggggggggg",
+    "  gggggggggggggggrggggggggggg",
+    "   ggggggggggggggrgggggggg",
+    "      gggggggggggrgggg",
+    "              gggS"
+  ],
+  "legend": {
+    "g": {
+      "ground": [
+        "grass"
+      ]
+    },
+    "w": {
+      "ground": [
+        "grass",
+        "water"
+      ]
+    },
+    "r": {
+      "ground": [
+        "grass",
+        "world/paths/road"
+      ]
+    },
+    "H": {
+      "ground": [
+        "grass"
+      ],
+      "thing": "cottage"
+    },
+    "D": {
+      "ground": [
+        "grass",
+        "world/paths/road"
+      ],
+      "door": {
+        "grid": "house",
+        "spawn": "inside"
+      }
+    },
+    "p": {
+      "ground": [
+        "grass",
+        "world/paths/road"
+      ],
+      "spawn": "porch"
+    },
+    "E": {
+      "ground": [
+        "grass",
+        "world/paths/road"
+      ],
+      "gate": "east"
+    },
+    "S": {
+      "ground": [
+        "grass",
+        "world/paths/road"
+      ],
+      "gate": "south"
+    }
+  },
+  "wildlife": [
+    {
+      "kind": "cubeling",
+      "count": 6
+    }
+  ]
+}

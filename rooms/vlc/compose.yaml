@@ -1,0 +1,93 @@
+# rooms/vlc/compose.yaml — the VLC room: VLC, the media player, for the
+# house's films and music, in a page. The house's own code (rooms/vlc/app,
+# the page in rooms/vlc/www) run by the pinned official Python image; VLC
+# itself is not in the image: its Debian packages are made into one archive
+# on your workstation (tools/bundle.sh), handed in, checked against the SHA-256 in
+# room.json and unpacked by init.sh into data/vlc.app.
+#
+# A plain room: no network_mode, so it sits on the internal network with no
+# route to the internet, on port 8097; Caddy reaches it as spielhaus-vlc:8097. It
+# needs none: it plays what lies in the library and fetches nothing, the
+# page loads nothing from outside, and VLC is told to look nothing up. That
+# it has no way out is the room's main safeguard: VLC opens films that came
+# from the internet, and whatever such a film could make VLC do, it could
+# not send anything anywhere. Every other container of the plain network
+# can reach this port too, so a page asks for the login (VLC_PASSWORD) and
+# the API for the login or the key (VLC_API_KEY); identity headers are
+# never trusted.
+#
+# Several processes run in the one container. The room's own program (the
+# image's Python, standard library only) serves the page and keeps the
+# login. For a film a browser cannot play as it is, that program starts VLC
+# (at most three runs at a time, one of them converting a picture) and
+# reads what VLC writes through pipes that nothing else can open
+# (app/engine). A run of VLC gets an environment of its own without either
+# secret, and the film as an open file: no path, no name. Paths are
+# relative to the repository root. Runs as PUID:PGID with every capability
+# dropped.
+#
+# The folders, each beside the room's own (a mount never lies inside a
+# folder a container can write):
+#   data/vlc         the room's state: room.db (the login's sessions, what
+#                    VLC said about each file, where each was left):
+#                    read-write
+#   data/vlc.app     the unpacked, verified VLC: read-only, so nothing in
+#                    the container can change what it runs
+#   data/vlc.hand    where the operator hands VLC's archive in. Only init.sh
+#                    on the host reads it; the container does not get it.
+#   data/library/tv, data/library/movies, data/library/tube,
+#   data/library/music
+#                    the library's films and music: read-only, as the Watch
+#                    and Listen rooms have them and the Tube room fills the
+#                    third. Nothing is ever changed or deleted from this
+#                    room.
+# VLC's scratch (its home, its font cache) lies under /tmp, in memory, and
+# is emptied at every start; nothing can be run from there. The image has
+# no curl or wget: the healthcheck is one line of python3. init.sh restarts
+# the container when the code's hash or the unpacked VLC changed.
+services:
+  vlc:
+    image: python:3.14.8-slim-trixie       # the AI room's pin: no new image
+    container_name: spielhaus-vlc
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /app
+    # -B no byte-code files (the code is read-only), -E no PYTHON* variables,
+    # -s no user site directory
+    command: ["python3", "-B", "-E", "-s", "/app/main.py"]
+    environment:
+      - TZ=${TZ}
+      - VLC_DATA=/data
+      - VLC_PASSWORD=${VLC_PASSWORD}       # the page login; the room refuses to start when empty
+      - VLC_API_KEY=${VLC_API_KEY}         # bearer key for wire.sh and scripts
+      - VLC_APP=/opt/vlc
+      - VLC_SCRATCH=/tmp/vlc
+      - VLC_SERIES=/library/tv
+      - VLC_MOVIES=/library/movies
+      - VLC_TUBE=/library/tube
+      - VLC_MUSIC=/library/music
+    volumes:
+      - ./data/vlc:/data
+      - ./rooms/vlc/app:/app:ro
+      - ./rooms/vlc/www:/www:ro
+      - ./data/vlc.app:/opt/vlc:ro
+      - ./data/library/tv:/library/tv:ro
+      - ./data/library/movies:/library/movies:ro
+      - ./data/library/tube:/library/tube:ro
+      - ./data/library/music:/library/music:ro
+    # VLC's scratch
+    tmpfs:
+      - /tmp:size=64m,mode=1777,nosuid,nodev,noexec
+    mem_limit: 1024m                       # room.json ram_mb: a converting VLC takes a third of it
+    pids_limit: 512
+    stop_grace_period: 15s                 # the runs of VLC are ended first
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # a plain room probes its own ping (200)
+      test: ["CMD", "python3", "-I", "-S", "-c", "import http.client as h, sys; d = h.HTTPConnection('127.0.0.1', 8097, timeout=4); d.request('GET', '/vlc/ping'); sys.exit(0 if d.getresponse().status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s

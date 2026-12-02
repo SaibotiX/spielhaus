@@ -1,0 +1,8 @@
+{
+  "about": "A tile to plant on: the player plants a crop, waters it when it is thirsty and harvests it when it is ripe. The harvest is carried in the bag.",
+  "stands": "many",
+  "settings": {
+    "crop": { "kind": "sprite", "in": "plans/plot/crops" },
+    "pace": { "kind": "number", "default": 1, "least": 0.1 }
+  }
+}

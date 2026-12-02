@@ -1,0 +1,39 @@
+# rooms/read/compose.yaml — the read room: Kavita 0.9.1, the reader for the
+# books and manga in the library.
+# A plain room: no network_mode, no networks, so it lands on the internal
+# spielhaus-plain network (no route out); Caddy reaches it as
+# spielhaus-read:5000 on the documents door. Paths are relative to the repository root.
+# Kavita writes its base path /read/ into the web app's index.html at every
+# start. The image's entrypoint chowns that one file to the PUID user and
+# drops root before it starts Kavita; the capabilities below are what that
+# step needs.
+services:
+  read:
+    image: ghcr.io/linuxserver/kavita:0.9.1
+    container_name: spielhaus-read
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      # appsettings.json (rendered by init.sh: TokenKey, BaseUrl /read/, port 5000),
+      # the database, covers, cache, logs and Kavita's own daily backups
+      - ./data/read:/config
+      # read-only: nothing is ever deleted from read
+      - ./data/library/books:/library/books:ro
+      - ./data/library/manga:/library/manga:ro
+    mem_limit: 512m
+    pids_limit: 512
+    cap_drop: [ALL]                        # the entrypoint chowns, then drops to PUID:PGID
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, KILL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # a plain room probes its own URL; linuxserver images ship curl;
+      # /api/health needs no login
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:5000/read/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s

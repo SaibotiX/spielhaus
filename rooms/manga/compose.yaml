@@ -1,0 +1,113 @@
+# rooms/manga/compose.yaml — the manga room: Suwayomi, a manga reader and
+# downloader, in the house's second tunnel (browser-tunnel), because its
+# extensions are unsigned third-party code. Tier 3: the room directory
+# carries the .ondemand marker, so `bin/spielhaus up` leaves it asleep and
+# `bin/spielhaus wake manga` starts it.
+#
+# Paths are relative to the repository root. The tunnel itself is the
+# server's: it is made from the server's fixed definition of a tunnel, as the
+# house's line in the list of projects says. A tunnel is never written in a
+# room. It runs with the house, also while Suwayomi sleeps. Two services:
+#   manga           Suwayomi in that tunnel's namespace. Caddy reaches it as
+#                   spielhaus-browser-tunnel:4567.
+#   manga-relay     the butler's way in (rooms/butler, on the plain network,
+#                   which cannot open a connection into this namespace):
+#                   rooms/manga/relay/relay.py, a pipe with no key, listens
+#                   on the socket file data/butler/manga/manga.sock (mode 600
+#                   in a folder of mode 700) and passes every byte on to
+#                   Suwayomi's port 4567 on the loopback, nothing else. The
+#                   folder is mounted into the relay and the butler only, not
+#                   into manga, so code running in Suwayomi (its extensions)
+#                   cannot reach the butler: the relay only lets the butler
+#                   call in. It is a byte-for-byte copy of the AI room's
+#                   rooms/ai/app/relay/relay.py (a room mounts only its own
+#                   folder of the checkout) and sleeps and wakes with manga.
+# EXTENSION_STORES never appears here: the store list is set by wire.sh
+# through Suwayomi's GraphQL API from MANGA_EXTENSION_STORES (empty = no
+# store), and data/manga/server.conf belongs to Suwayomi.
+services:
+  manga:
+    image: ghcr.io/suwayomi/suwayomi-server:v2.3.2243   # the pinned tag; wire.sh relies on its GraphQL schema
+    container_name: spielhaus-manga
+    restart: unless-stopped
+    network_mode: "service:browser-tunnel"
+    depends_on:
+      browser-tunnel:                      # the house's second tunnel, the namespace Suwayomi lives in
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+      manga-relay:                         # the butler's way in; started with the room
+        condition: service_started
+    user: "${PUID}:${PGID}"                # no capability added back
+    environment:
+      - TZ=${TZ}
+      - AUTH_MODE=ui_login                 # the login stays on
+      - AUTH_USERNAME=${MANGA_USER}
+      - AUTH_PASSWORD=${MANGA_PASSWORD}    # read at every start (room.json rotate.env)
+      - DOWNLOAD_AS_CBZ=true               # chapters land as .cbz under /library/manga/mangas, which the read room shows
+      - WEB_UI_CHANNEL=bundled             # the web UI inside the pinned image, never a download at run time
+      - WEB_UI_UPDATE_INTERVAL=0           # no web UI update check
+      - KCEF_ENABLED=false                 # no browser engine downloaded at run time
+      # The /manga prefix (server.webUISubpath) has no environment variable of
+      # its own; every server option is also a -D property in JAVA_TOOL_OPTIONS.
+      # The data root is named explicitly so it does not depend on the account
+      # PUID maps to inside the image, and the runtime's own preference store (which
+      # otherwise lands in the image's home directory, lost on every recreate
+      # and not writable for a PUID other than the image's 1000) is kept in
+      # the data volume too.
+      - JAVA_TOOL_OPTIONS=-Dsuwayomi.tachidesk.config.server.webUISubpath=/manga -Dsuwayomi.tachidesk.config.server.rootDir=/home/suwayomi/.local/share/Tachidesk -Djava.util.prefs.userRoot=/home/suwayomi/.local/share/Tachidesk
+    volumes:                               # the downloads mount first, as the image asks
+      - ./data/library/manga:/home/suwayomi/.local/share/Tachidesk/downloads
+      - ./data/manga:/home/suwayomi/.local/share/Tachidesk
+    # The image's start script links <data root>/bin/kcef to the embedded
+    # browser engine inside the image, even with KCEF_ENABLED=false. On the
+    # host that is a dangling symlink out of data/, which doctor refuses.
+    # bin/ holds nothing persistent (only that engine's install directory), so it
+    # lives in memory: scratch tmpfs, allowed by the hardening defaults.
+    tmpfs:
+      - /home/suwayomi/.local/share/Tachidesk/bin:size=64m,mode=1777   # world-writable like /tmp: the start script (PUID) creates its symlink here
+    mem_limit: 1024m                       # room.json ram_mb
+    memswap_limit: 1024m                   # a leak cannot drag the host into swap
+    pids_limit: 512
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer from gluetun's health server),
+      # then the web UI under its prefix (200; a 401 counts as an answer too)
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:9999 && curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4567/manga/ | grep -qxE '200|401'"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  manga-relay:
+    image: python:3.14.8-alpine
+    container_name: spielhaus-manga-relay
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    # -I isolated, -S no site module, -B no byte-code files (read-only code)
+    command: ["python3", "-I", "-S", "-B", "/relay-app/relay.py"]
+    network_mode: "service:browser-tunnel"
+    depends_on:
+      browser-tunnel:
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+    environment:
+      - RELAY_DIR=/relay
+      - RELAY_TARGETS=manga=4567           # the whole list: Suwayomi, nothing else of this namespace
+    volumes:
+      - ./rooms/manga/relay:/relay-app:ro
+      - ./data/butler/manga:/relay             # the socket file, shared with the butler only (init.sh makes it)
+    mem_limit: 64m
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer from 127.0.0.1:9999), then
+      # the socket file must be there
+      test: ["CMD", "python3", "-I", "-S", "-B", "/relay-app/relay.py", "--check", "127.0.0.1:9999"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s

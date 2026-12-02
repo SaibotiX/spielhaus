@@ -1,0 +1,15 @@
+# rooms/watch/Caddyfile — route for the watch room (door: main).
+# Jellyfin is configured with /watch as its base path (network.xml), so the
+# prefix is passed through. The one per-room header:
+# the script-src and worker-src of Jellyfin's documented CSP without its
+# third-party script hosts, plus img-src and frame-ancestors (no casting to
+# other devices, no trailer player), on this route only. Its img-src keeps every picture on
+# the house: the result pictures of the Identify and image-search dialogs,
+# which the browser would fetch from the metadata provider's image host,
+# stay blank on purpose (the library's posters come from Jellyfin itself).
+# No `log` directive.
+@watch path /watch /watch/*
+handle @watch {
+	header Content-Security-Policy "script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; img-src 'self' data: blob:; frame-ancestors 'self'"
+	reverse_proxy spielhaus-tunnel:8096
+}

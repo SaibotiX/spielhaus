@@ -1,0 +1,13 @@
+# rooms/books/Caddyfile — route for the books room (door: main).
+# Bindery is configured with /books as its base path (BINDERY_URL_BASE), so
+# the prefix is passed through unchanged. It lives in the tunnel's namespace,
+# so Caddy reaches it at the tunnel's container. Bindery sets its session
+# and CSRF cookies with path=/ even under a base path; they are rewritten to
+# path=/books/ so they stay scoped to this room (the three doors share one
+# host name). No `log`.
+@books path /books /books/*
+handle @books {
+	reverse_proxy spielhaus-tunnel:8787 {
+		header_down Set-Cookie "(?i)path=/(;|$)" "path=/books/$1"
+	}
+}

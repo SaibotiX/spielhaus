@@ -1,0 +1,17 @@
+{
+  "name": "series",
+  "title": "Series",
+  "description": "Pick TV series. Episodes land in the Watch room.",
+  "tier": 1,
+  "namespace": "tunnel",
+  "door": "main",
+  "ports": { "sonarr": 8989 },
+  "ram_mb": 512,
+  "needs": [],
+  "links": [
+    { "title": "Series", "path": "/series" }
+  ],
+  "rotate": { "env": ["SERIES_API_KEY"], "password": ["SERIES_PASSWORD"] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/Sonarr/Sonarr/releases"
+}

@@ -1,0 +1,244 @@
+# rooms/swarm/compose.yaml — the Swarm room: the house's own torrent index.
+# bitmagnet finds torrents in the BitTorrent DHT and writes them into a
+# database; the house's own code (rooms/swarm/app, the page in
+# rooms/swarm/www) checks every torrent for life, keeps the index under its
+# storage cap, and writes down what all of it takes. Nothing here downloads
+# or offers a single piece of any torrent: the room keeps descriptions.
+#
+# A room in the house's second tunnel (network_mode: service:browser-tunnel):
+# everything it sends leaves through that VPN exit and nothing else, and
+# nothing in that namespace can open a connection to the house's networks.
+# Its page is on port 8098 of the namespace; Caddy reaches it as
+# spielhaus-browser-tunnel:8098.
+#
+# THE MEASURING PHASE: room.json says "unthrottled", and so no service here
+# has a memory or process limit (doctor refuses one as long as room.json
+# says so). The room takes what it asks for, and the notebook says how
+# much; the limits are set from those numbers when the phase ends. What
+# protects the house meanwhile is the breaker (app/keeper/breaker.py): it
+# holds the crawler when the server itself runs short of memory or disk.
+# The tunnel's own container keeps its limits: they are the house's.
+#
+# Four services, all as PUID:PGID with every capability dropped:
+#   swarm        the room's own program (Python, standard library only):
+#                the page and its login, the keeper (valve, breaker, cap,
+#                archives) and the notebook. It holds the secrets and talks
+#                to no stranger.
+#   swarm-probe  the same code's second program, the prober: it asks the
+#                DHT who has a torrent and calls those peers. It talks to
+#                strangers all day and holds no secret: its only way to the
+#                rest of the room is the door, a socket file.
+#   swarm-crawl  bitmagnet (pinned). Its start is the room's small script
+#                crawl/run.sh, which runs bitmagnet only while the keeper's
+#                valve says so. Its two ports listen on the loopback alone:
+#                3333 offers its health page and its numbers and nothing
+#                else (no search, no web page, no import), 3334 is its DHT
+#                node.
+#   swarm-db     PostgreSQL (pinned) for bitmagnet. It listens on NO network
+#                port (listen_addresses is empty): only on a socket file in
+#                data/swarm.sock, with a password.
+#
+# Who shares the namespace: the Manga room's Suwayomi, and with it any
+# extension the operator installed there. On the loopback such code could read
+# bitmagnet's numbers and knock on the page's port; it cannot open the
+# database (no port), cannot pass the page's login, and mounts none of the
+# folders below.
+#
+# The folders, each beside the room's own (a mount never lies inside a
+# folder a container can write):
+#   data/swarm          the room's state: room.db (the login's sessions, the
+#                       trials), state.json (generation, phase), events.jsonl,
+#                       measure/ (the notebook)
+#   data/swarm.pg       the database's files
+#   data/swarm.sock     the database's socket file: swarm and swarm-crawl
+#                       mount it read-only (a socket can be used all the same)
+#   data/swarm.ctl      the valve: written by swarm, read by swarm-crawl
+#   data/swarm.door     the door: swarm listens, swarm-probe calls (read-only)
+#   data/swarm.archive  the archived generations
+#   data/swarm.host     what the house's sampler writes about every
+#                       container (rooms/swarm/tick.sh, on the host): the
+#                       room reads it, read-only
+#
+# The numbers a person may want to change are the plain values below; each
+# says what it means. Changing one is a commit, so the notebook can always
+# be read against the settings that were in force.
+services:
+  swarm:
+    image: python:3.14.8-alpine            # the Manga relay's pin: no new image
+    container_name: spielhaus-swarm
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /app
+    # -B no byte-code files (the code is read-only), -E no PYTHON* variables,
+    # -s no user site directory
+    command: ["python3", "-B", "-E", "-s", "/app/main.py"]
+    network_mode: "service:browser-tunnel"
+    depends_on:
+      browser-tunnel:
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+      swarm-db:
+        condition: service_healthy
+      swarm-probe:                         # the room's other three services start with it
+        condition: service_started
+      swarm-crawl:
+        condition: service_started
+    environment:
+      - TZ=${TZ}
+      - SWARM_DATA=/data
+      - SWARM_PASSWORD=${SWARM_PASSWORD}   # the page login; the room refuses to start when empty
+      - SWARM_API_KEY=${SWARM_API_KEY}     # bearer key for wire.sh and scripts
+      - SWARM_DB_PASSWORD=${SWARM_DB_PASSWORD}
+      - SWARM_CAP_GB=10                    # the index (database and its journal) may take this much; then its generation ends
+      - SWARM_ARCHIVE_GB=5                 # all archived generations together; the oldest go first. 0 = keep no archive: delete
+      - SWARM_DISK_FLOOR_GB=30             # the breaker holds the crawl when the data disk has less free than this
+      - SWARM_BASELINE_HOURS=8760          # hours the house is measured without the crawl after the very first start (the most the room takes, a year): the crawl does not begin by itself, the operator starts it on the room's page when they choose to
+      - SWARM_SAMPLE_SECONDS=15            # how often the notebook gets a line
+      - SWARM_BREAKER_PRESSURE=10          # percent of a minute the whole server may stand still for memory
+      - SWARM_BREAKER_HEADROOM=12          # percent of all memory and swap that must stay free
+      - SWARM_AUDIT_PER_HOUR=300           # torrents drawn by chance from the whole index and checked, an hour: what the quality counts rest on
+    volumes:
+      - ./data/swarm:/data
+      - ./rooms/swarm/app:/app:ro
+      - ./rooms/swarm/www:/www:ro
+      - ./data/swarm.sock:/sock:ro
+      - ./data/swarm.ctl:/ctl
+      - ./data/swarm.door:/door
+      - ./data/swarm.archive:/archive
+      - ./data/swarm.host:/host:ro
+    # temporary files, in memory
+    tmpfs:
+      - /tmp:size=64m,mode=1777,nosuid,nodev,noexec
+    stop_grace_period: 20s
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer from 127.0.0.1:9999), then
+      # the room's own ping (200)
+      test: ["CMD", "python3", "-I", "-S", "-c", "import http.client as h, sys; c = h.HTTPConnection('127.0.0.1:9999', timeout=4); c.request('GET', '/'); c.getresponse(); d = h.HTTPConnection('127.0.0.1', 8098, timeout=4); d.request('GET', '/swarm/ping'); sys.exit(0 if d.getresponse().status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  swarm-probe:
+    image: python:3.14.8-alpine
+    container_name: spielhaus-swarm-probe
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /app
+    command: ["python3", "-B", "-E", "-s", "/app/probe.py"]
+    network_mode: "service:browser-tunnel"
+    depends_on:
+      browser-tunnel:
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+    environment:
+      - TZ=${TZ}
+      - SWARM_DOOR=/door/door.sock
+      - SWARM_PROBE_PORT=3336              # the UDP port of the prober's DHT node (room.json)
+      - SWARM_PROBE_CHECKS=24              # torrents checked at the same time
+      - SWARM_PROBE_PEERS=10               # peers of one torrent that are called
+      - SWARM_PROBE_CALLS=160              # calls open at the same time in all
+    volumes:
+      - ./rooms/swarm/app:/app:ro
+      - ./data/swarm.door:/door:ro
+    tmpfs:
+      - /tmp:size=16m,mode=1777,nosuid,nodev,noexec   # its heartbeat file
+    stop_grace_period: 10s
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe (127.0.0.1:9999) and a young heartbeat, both in probe.py --check
+      test: ["CMD", "python3", "-I", "-S", "-B", "/app/probe.py", "--check", "127.0.0.1:9999"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  swarm-crawl:
+    image: ghcr.io/bitmagnet-io/bitmagnet:v0.10.1
+    container_name: spielhaus-swarm-crawl
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /tmp
+    entrypoint: ["/bin/sh", "/swarm/run.sh"]   # the valve: bitmagnet runs only while the keeper says so
+    network_mode: "service:browser-tunnel"
+    depends_on:
+      browser-tunnel:
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+      swarm-db:
+        condition: service_healthy
+    environment:
+      - TZ=${TZ}
+      - HOME=/tmp                          # bitmagnet looks for a home folder; it keeps nothing there
+      - SWARM_CTL=/ctl
+      - POSTGRES_DSN=host=/var/run/postgresql user=swarm dbname=bitmagnet password=${SWARM_DB_PASSWORD}
+      - HTTP_SERVER_LOCAL_ADDRESS=127.0.0.1:3333
+      - HTTP_SERVER_OPTIONS=health,prometheus   # its health page and its numbers; no search, no page, no import
+      - DHT_SERVER_PORT=3334
+      - DHT_CRAWLER_SCALING_FACTOR=10      # bitmagnet's own default: how hard it crawls
+      - DHT_CRAWLER_SAVE_FILES_THRESHOLD=100   # its default: the files of a torrent kept at most
+      - TMDB_API_KEY=${SWARM_TMDB_API_KEY} # empty: run.sh switches the film database lookups off
+      - LOG_JSON=true
+      - LOG_LEVEL=info
+    volumes:
+      - ./rooms/swarm/crawl:/swarm:ro
+      - ./data/swarm.ctl:/ctl:ro
+      - ./data/swarm.sock:/var/run/postgresql:ro
+    tmpfs:
+      - /tmp:size=32m,mode=1777,nosuid,nodev,noexec
+    stop_grace_period: 40s                 # run.sh ends bitmagnet first
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe (127.0.0.1:9999) first; then: held is healthy, and a
+      # running bitmagnet must answer on its port (run.sh --check)
+      test: ["CMD-SHELL", "curl -s -o /dev/null -m 4 http://127.0.0.1:9999 && /bin/sh /swarm/run.sh --check"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  swarm-db:
+    image: postgres:16.16-alpine3.24
+    container_name: spielhaus-swarm-db
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    # listen_addresses empty: no network port at all, the socket file only
+    command: ["postgres", "-c", "listen_addresses=", "-c", "unix_socket_directories=/var/run/postgresql", "-c", "unix_socket_permissions=0700", "-c", "password_encryption=scram-sha-256"]
+    network_mode: "service:browser-tunnel"
+    depends_on:
+      browser-tunnel:
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_USER=swarm
+      - POSTGRES_PASSWORD=${SWARM_DB_PASSWORD}   # set once, when the database's folder is made
+      - POSTGRES_DB=bitmagnet
+      - POSTGRES_INITDB_ARGS=--auth=scram-sha-256
+      - PGDATA=/var/lib/postgresql/data/cluster
+    volumes:
+      - ./data/swarm.pg:/var/lib/postgresql/data
+      - ./data/swarm.sock:/var/run/postgresql
+    tmpfs:
+      - /dev/shm:size=1g,mode=1777,nosuid,nodev,noexec   # the database's shared memory for large queries (bitmagnet's own example asks for 1g)
+      - /tmp:size=64m,mode=1777,nosuid,nodev,noexec
+    stop_grace_period: 60s                 # the database closes its files first
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe (any HTTP answer from 127.0.0.1:9999; the image's
+      # wget shows the answer's first line with -S), then the database's own
+      # readiness on its socket
+      test: ["CMD-SHELL", "wget -q -S -T 4 -O /dev/null http://127.0.0.1:9999 2>&1 | grep -q 'HTTP/' && pg_isready -q -h /var/run/postgresql -U swarm -d postgres"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 60s

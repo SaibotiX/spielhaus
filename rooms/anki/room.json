@@ -1,0 +1,22 @@
+{
+  "name": "anki",
+  "title": "Anki",
+  "description": "Study your flashcards, in step with AnkiWeb.",
+  "tier": 2,
+  "namespace": "tunnel",
+  "door": "documents",
+  "ports": { "anki": 8095 },
+  "ram_mb": 512,
+  "needs": [],
+  "links": [
+    { "title": "Anki", "path": "/anki/" }
+  ],
+  "rotate": { "env": ["ANKI_PASSWORD", "ANKI_API_KEY"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/ankitects/anki/releases",
+  "version": "0.1.0",
+  "app": {
+    "version": "26.09.4",
+    "sha256": "1f4a6bdffcfbfc75dc5ef632aa0e44b87bdf7615679d40be8bb8db44efc06e9a"
+  }
+}

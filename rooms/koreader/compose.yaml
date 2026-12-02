@@ -1,0 +1,93 @@
+# rooms/koreader/compose.yaml — the KOReader room: KOReader, the e-book
+# reader, shown in a page, with the plugins the operator hands in (the Yomu
+# plugin of reader-for-japanese, for reading Japanese books sentence by
+# sentence). The house's own code (rooms/koreader/app, the pages in
+# rooms/koreader/www) run by the pinned official Python image; KOReader
+# itself is not in the image: its official Linux build is handed in from
+# your workstation, checked against the SHA-256 in room.json and unpacked
+# by init.sh into data/koreader.app.
+#
+# A room in the main tunnel's namespace (network_mode: service:tunnel, so
+# that KOReader has a way out: a plugin's translation, an online lookup), on
+# port 8093 of the namespace; Caddy reaches it as spielhaus-tunnel:8093.
+# Whatever KOReader and its plugins ask of the internet leaves only through
+# the VPN, and nothing in the namespace can open a
+# connection to the house's networks. Every sibling in the namespace shares
+# the loopback: KOREADER_PASSWORD and KOREADER_API_KEY guard the room's port
+# against them, and KOReader in turn can knock at theirs (each keeps its own
+# login, only the Tube room has none).
+# KOReader runs inside the same container as a process without a window
+# (SDL's offscreen driver); a patch inside it (app/bridge) writes its screen
+# to the room's program and takes touches and keys, through a socket pair
+# that nothing else can open. KOREADER_OFFLINE=0 lets KOReader use the way
+# out; with 1 it is told that there is none, and nothing in it tries (the
+# room without a way out). Paths are relative to the repository root. Runs
+# as PUID:PGID with every capability dropped.
+#
+# The folders, each beside the room's own (a mount never lies inside a
+# folder a container can write):
+#   data/koreader        the room's state and KOReader's own folder
+#                        (settings, reading positions, caches): read-write
+#   data/koreader.app    the unpacked, verified KOReader: read-only, so
+#                        nothing in the container can change what it runs
+#   data/koreader.hand   what the operator hands in (the build's archive,
+#                        plugins/, dict/, fonts/): read-only
+#   data/library/books, data/library/manga   read-only: nothing is ever
+#                        deleted or changed from this room; KOReader keeps
+#                        reading positions in its own folder
+# KOREADER_IDLE_MINUTES: KOReader is closed (it saves the place in the book)
+# when no page was open for that long, and starts again when one opens; 0
+# keeps it running. The image has no curl or wget: the healthcheck is one
+# line of python3. init.sh restarts the container when the code's hash or
+# the unpacked build changed.
+services:
+  koreader:
+    image: python:3.14.8-slim-trixie       # the AI room's pin: no new image
+    container_name: spielhaus-koreader
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /app
+    # -B no byte-code files (the code is read-only), -E no PYTHON* variables,
+    # -s no user site directory
+    command: ["python3", "-B", "-E", "-s", "/app/main.py"]
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true                      # restart with the tunnel
+    environment:
+      - TZ=${TZ}
+      - KOREADER_DATA=/data
+      - KOREADER_PASSWORD=${KOREADER_PASSWORD}   # the page login; the room refuses to start when empty
+      - KOREADER_API_KEY=${KOREADER_API_KEY}     # bearer key for wire.sh and scripts
+      - KOREADER_APP=/opt/koreader
+      - KOREADER_HAND=/hand
+      - KOREADER_LIBRARY=/library
+      - KOREADER_IDLE_MINUTES=15
+      - KOREADER_OFFLINE=0                       # 0: KOReader may use the way out (the VPN); 1: it is told that there is none
+    volumes:
+      - ./data/koreader:/data
+      - ./rooms/koreader/app:/app:ro
+      - ./rooms/koreader/www:/www:ro
+      - ./data/koreader.app:/opt/koreader:ro
+      - ./data/koreader.hand:/hand:ro
+      - ./data/library/books:/library/books:ro
+      - ./data/library/manga:/library/manga:ro
+    # temporary files, in memory
+    tmpfs:
+      - /tmp:size=64m,mode=1777,nosuid,nodev,noexec
+    mem_limit: 768m                        # room.json ram_mb
+    pids_limit: 512
+    stop_grace_period: 30s                 # KOReader is closed first and saves the place in the book
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer from 127.0.0.1:9999), then
+      # the room's own ping (200). Five tries, as the other rooms of the
+      # tunnel: heal restarts a room that is unhealthy in a healthy tunnel.
+      test: ["CMD", "python3", "-I", "-S", "-c", "import http.client as h, sys; c = h.HTTPConnection('127.0.0.1:9999', timeout=4); c.request('GET', '/'); c.getresponse(); d = h.HTTPConnection('127.0.0.1', 8093, timeout=4); d.request('GET', '/koreader/ping'); sys.exit(0 if d.getresponse().status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s

@@ -1,0 +1,16 @@
+# rooms/koreader/Caddyfile — route for the KOReader room (door: documents,
+# room.json: the room shows books that came from the internet). The room
+# lives in the main tunnel's namespace, so Caddy reaches it at the tunnel's
+# container, spielhaus-tunnel:8093. It is its own base path (/koreader), so
+# the prefix is passed through.
+# reverse_proxy carries the reader page's WebSocket (/koreader/ws) as it is.
+# Nothing is uploaded here: the request_body fence is the coarse second
+# limit behind the room's own (a login form, a small JSON body). The room
+# sends its own Content-Security-Policy and nosniff. No `log` directive.
+@koreader path /koreader /koreader/*
+handle @koreader {
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy spielhaus-tunnel:8093
+}

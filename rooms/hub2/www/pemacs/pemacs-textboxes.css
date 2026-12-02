@@ -1,0 +1,91 @@
+/* rooms/hub2/www/pemacs/pemacs-textboxes.css — question boxes (kind "text"): div.hub-box.hub-box-rect.hub-textbox with the
+   question band (.hub-textbox-q) and the answer (.hub-textbox-a), their fields in edit mode, the opaque mask with the
+   question in study mode, the grip of a revealed box, the Box window's "Next Question", the Text tool's entry and the
+   hidden measure block.
+   White ground, black text in dark mode too; the border is the group's colour (--hub-hue). The vertical chrome sums to
+   pemacs-textlayout.js's PAD_PX (12 px at scale 1). 44 px targets; fields 16 px in the sheet. No inline style. */
+
+/* ===== The box: white ground, 2 px border in the group's colour, the hub's font at the page's scale ===== */
+.hub-boxes > .hub-box.hub-textbox {
+  z-index: 2; box-sizing: border-box; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  padding: 0; border: calc(2px * var(--total-scale-factor, 1)) solid var(--hub-hue, currentColor); border-radius: 0; background: #fff; color: #000;
+  font: calc(12px * var(--total-scale-factor, 1))/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left; cursor: move;
+}
+/* the host's own spans: the dot, the hint and the question belong to the mask (below); on the white ground the fields show them */
+.hub-boxes > .hub-box.hub-textbox > :is(.hub-box-question, .hub-box-hint, .hub-box-group) { display: none; }
+.hub-textbox-q {
+  flex: none; box-sizing: border-box; min-width: 0; padding: calc(6px * var(--total-scale-factor, 1)) calc(4px * var(--total-scale-factor, 1)) 0;
+  border-bottom: calc(1px * var(--total-scale-factor, 1)) solid rgb(0 0 0 / 0.15);
+  font-weight: 600; overflow: hidden; overflow-wrap: break-word; white-space: pre-wrap; cursor: move;
+}
+.hub-textbox-a {
+  flex: 1 1 auto; box-sizing: border-box; min-width: 0; min-height: 0; padding: calc(1px * var(--total-scale-factor, 1)) calc(4px * var(--total-scale-factor, 1)) 0;
+  overflow: hidden; overflow-wrap: break-word; white-space: pre-wrap;
+}
+/* a long answer scrolls inside the box (a revealed box in study mode; the edit mode's field below); the band stays flex: none and whole */
+.hub-boxes-study > .hub-box.hub-textbox.hub-box-revealed > .hub-textbox-a { overflow-y: auto; }
+/* in edit mode the answer field fills what the band leaves (every browser; the question field's height is the script's) */
+.hub-boxes-editing > .hub-box.hub-textbox > .hub-textbox-a { display: flex; flex-direction: column; }
+.hub-boxes-editing > .hub-box.hub-textbox > .hub-textbox-a > .hub-textbox-answer { flex: 1 1 0; height: 100%; min-height: 0; overflow-y: auto; }
+.hub-textbox-question, .hub-textbox-answer {
+  display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: inherit;
+  font: inherit; resize: none; overflow: hidden; outline-offset: -2px; field-sizing: content; overflow-wrap: break-word; white-space: pre-wrap;
+  cursor: text;
+}
+.hub-textbox-question::placeholder, .hub-textbox-answer::placeholder { color: transparent; }
+.hub-textbox-question:focus-visible, .hub-textbox-answer:focus-visible { outline: 2px solid var(--focus-ring-color, #0060df); }
+
+/* ===== Study mode: hidden and asked are the opaque mask in the group's colour with the question on it, always ===== */
+.hub-boxes-study > .hub-box.hub-textbox:is(.hub-box-hidden, .hub-box-asked) {
+  align-items: center; justify-content: center; border-color: var(--hub-hue, currentColor); background: var(--hub-hue, currentColor);
+  color: #fff; text-align: center; cursor: pointer;
+}
+.hub-boxes-study > .hub-box.hub-textbox:is(.hub-box-hidden, .hub-box-asked) > :is(.hub-textbox-q, .hub-textbox-a) { display: none; }
+.hub-boxes-study > .hub-box.hub-textbox:is(.hub-box-hidden, .hub-box-asked) > .hub-box-question {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; box-sizing: border-box; max-width: 100%; max-height: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: pre-wrap;
+}
+.hub-boxes-study > .hub-box.hub-textbox:is(.hub-box-hidden, .hub-box-asked) > .hub-box-question:empty { display: none; }
+/* revealed: the white ground again with the band and the answer; the mask's span stays hidden (pemacs-boxes.css) */
+.hub-boxes-study > .hub-box.hub-textbox.hub-box-revealed {
+  align-items: stretch; justify-content: flex-start; border: calc(2px * var(--total-scale-factor, 1)) solid var(--hub-hue, currentColor); background: #fff; color: #000;
+  box-shadow: none; text-align: left; cursor: pointer;
+}
+.hub-boxes-study > .hub-box.hub-textbox.hub-box-revealed > :is(.hub-textbox-q, .hub-textbox-a) { display: block; cursor: pointer; }
+.hub-boxes-study > .hub-box.hub-textbox > :is(.hub-textbox-question, .hub-textbox-answer) { pointer-events: none; cursor: pointer; }
+
+/* ===== The grip: a revealed box of a study layer is made taller for now; the script (pemacs-textbox-view.js) adds the element,
+   sets the height and takes it away when the box hides. 8 px at scale 1 along the bottom edge with a short bar in the group's colour;
+   it adds nothing to the chrome (it is absolute). ===== */
+.hub-textbox-grip {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; box-sizing: border-box; height: calc(8px * var(--total-scale-factor, 1));
+  cursor: ns-resize; touch-action: none;
+}
+.hub-textbox-grip::after {
+  content: ""; position: absolute; left: 50%; bottom: calc(2px * var(--total-scale-factor, 1)); width: calc(28px * var(--total-scale-factor, 1));
+  height: calc(3px * var(--total-scale-factor, 1)); transform: translateX(-50%); border-radius: 2px; background: var(--hub-hue, currentColor);
+}
+.hub-textbox-grip:focus-visible { outline: 2px solid var(--focus-ring-color, #0060df); outline-offset: -2px; }
+
+/* ===== The form's button ===== */
+#hubTextNextBox { box-sizing: border-box; min-width: 44px; min-height: 44px; }
+
+/* ===== The Text tool's entry "Question and answer", inside the dropdown's .editorParamsSetter ===== */
+.editorParamsSetter > #hubTextQA, #hubTextQA {
+  box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; font-size: 14px; cursor: pointer;
+}
+
+/* ===== The measure block: hidden, off to the side, the width set by the script ===== */
+.hub-textbox-measure {
+  position: absolute; left: -100000px; top: 0; visibility: hidden; pointer-events: none; white-space: pre-wrap; overflow-wrap: break-word;
+  font: 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.hub-textbox-measure > div:first-child { font-weight: 600; }
+
+/* ===== The phone: the fields are read-only there (a mode switch, the script's own query); the sheet form carries the typing ===== */
+@media (pointer: coarse) {
+  .hub-textbox-question, .hub-textbox-answer { pointer-events: none; outline: none; }
+  /* the grip is tapped, not dragged (each tap two answer lines taller): its target is 44 px, the 8 px bar plus 36 px below the edge */
+  .hub-textbox-grip { cursor: default; touch-action: manipulation; }
+  .hub-textbox-grip::before { content: ""; position: absolute; left: 0; right: 0; bottom: -36px; height: 44px; }
+}

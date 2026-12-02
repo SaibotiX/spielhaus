@@ -1,0 +1,8 @@
+/* rooms/hub2/www/pemacs/pemacs-terminal.css — the AI window (pemacs-terminal.js): the terminal page's iframe fills
+   the window's body edge to edge, docked, floating, as a tab or as the phone's sheet; the page inside sizes its
+   terminal to the frame (its own resize). */
+div.hub-panel-body:has(> iframe.pemacs-terminal) { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+iframe.pemacs-terminal {
+  display: block; box-sizing: border-box; flex: 1 1 auto; width: 100%; height: 100%; min-height: 12rem;
+  margin: 0; border: 0;
+}

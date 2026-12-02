@@ -1,0 +1,14 @@
+# rooms/usenet/Caddyfile — route for the usenet room (door: main). SABnzbd
+# is configured with url_base /usenet, so the prefix is passed through.
+# Caddy passes Host unchanged and appends the gateway to X-Forwarded-For;
+# SABnzbd's host_whitelist (re-applied by wire.sh) and local_ranges (from
+# the seed; SABnzbd's API cannot change it, wire.sh checks it) accept both.
+# SABnzbd sets its login cookie with path=/; it is rewritten to
+# path=/usenet/ so it stays scoped to this room (the three doors share one
+# host name), as in the torrents and books rooms.
+@usenet path /usenet /usenet/*
+handle @usenet {
+	reverse_proxy spielhaus-tunnel:8085 {
+		header_down Set-Cookie "(?i)path=/(;|$)" "path=/usenet/$1"
+	}
+}

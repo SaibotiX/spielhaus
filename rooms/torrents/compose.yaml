@@ -1,0 +1,43 @@
+# rooms/torrents/compose.yaml — the torrents room: qBittorrent 5.2.3, the
+# torrent download client, in the main tunnel's namespace.
+# Paths are relative to the repository root. The WebUI port and
+# every torrent setting live in the seed conf (rooms/torrents/seed); never
+# set TORRENTING_PORT, which would re-apply a fixed port at every start.
+# Besides the download folders it mounts one folder of the library, the
+# inbox: the Files room shows it, and a torrent of the category inbox is
+# saved there when it is complete.
+services:
+  torrents:
+    image: ghcr.io/linuxserver/qbittorrent:5.2.3
+    container_name: spielhaus-torrents
+    restart: unless-stopped
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=002
+      - WEBUI_PORT=8080
+    volumes:
+      - ./data/torrents:/config
+      - ./data/library/downloads:/library/downloads
+      - ./data/library/inbox:/library/inbox      # the category inbox saves here: what the butler grabs for no store (through the client the user connects in the indexers app); a second bind mount, so a finished torrent is copied across
+    mem_limit: 1024m
+    memswap_limit: 1024m
+    pids_limit: 512
+    stop_grace_period: 60s
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, KILL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer), then the WebUI login page
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:9999 && curl -fsS -o /dev/null http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s

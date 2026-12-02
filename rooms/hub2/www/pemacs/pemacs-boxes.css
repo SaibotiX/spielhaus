@@ -1,0 +1,224 @@
+/* rooms/hub2/www/pemacs/pemacs-boxes.css — the boxes over a page: the Boxes tab's row, the layer, a box in its eight
+   colours and three states, the masks with holes, the editing marks (selection, handles, the shape being drawn, the
+   corners), the Box window, the study popover and the drawing window.
+   Tap targets are 44 px; a box in study mode is a 44 x 44 px hit area on a coarse pointer and its own shape on a fine
+   one. The popover keeps a white ground with black text in dark mode too. No inline style: the scripts write style properties only. */
+
+.hub-boxes-bar {
+  position: static; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; background: transparent;
+  font-size: 14px; line-height: 1.2; color: var(--main-color);
+}
+.hub-boxes-bar[hidden], .hub-boxes-bar [hidden] { display: none !important; }
+.hub-boxes-bar button {
+  box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--field-border-color);
+  border-radius: 4px; background-color: var(--field-bg-color); color: var(--main-color); font: inherit; white-space: nowrap; cursor: pointer;
+}
+.hub-boxes-bar button:hover { background-color: var(--button-hover-color); }
+.hub-boxes-bar button[aria-pressed="true"] { background-color: var(--button-hover-color); border-color: var(--focus-ring-color, var(--main-color)); box-shadow: inset 0 0 0 1px var(--focus-ring-color, var(--main-color)); font-weight: 600; }
+.hub-boxes-bar :is(button, input, select):focus-visible { outline: 2px solid var(--focus-ring-color, var(--main-color)); outline-offset: 1px; }
+.hub-boxes-bar label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; }
+.hub-boxes-bar input[type="checkbox"] { flex: none; width: 22px; height: 22px; margin: 0; }
+.hub-boxes-bar input[type="number"] {
+  box-sizing: border-box; width: 5em; min-height: 44px; padding: 0 8px; border: 1px solid var(--field-border-color);
+  border-radius: 4px; background-color: var(--field-bg-color); color: var(--field-color, var(--main-color)); font: inherit;
+  font-size: 16px;               /* some mobile browsers zoom the page into an input under 16 px */
+}
+/* ===== The layer: one div per rendered page, sized by the script the
+   viewer's own way; the viewer's [data-main-rotation] rules turn it. It
+   lies above the text and annotation layers and takes no pointer events
+   itself, except while editing (one finger draws, two scroll and zoom). ===== */
+.hub-boxes { position: absolute; left: 0; top: 0; z-index: 3; transform-origin: 0 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.hub-boxes-editing { pointer-events: auto; touch-action: pinch-zoom; cursor: crosshair; }
+.hub-boxes-study .hub-box { pointer-events: auto; }
+/* The study hit area on a coarse pointer: the box itself, or 44 x 44 px centred on it when it is smaller; a tap
+   on it has the box as its target. */
+@media (any-pointer: coarse) {
+  .hub-boxes-study .hub-box::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); pointer-events: auto; }
+}
+/* On a fine pointer the shape is the hit area: an ellipse is clipped to itself and a shape by corners takes the
+   pointer on its <polygon> alone (the svg stays out: an outer svg takes the pointer on its whole box), its inside too
+   when a revealed box draws no fill (`visible`, not `auto`). Not on a coarse pointer: a clip would cut the ::before
+   area above, which inherits pointer-events too. */
+@media not (any-pointer: coarse) {
+  .hub-boxes-study .hub-box-ellipse { clip-path: ellipse(50% 50% at 50% 50%); }
+  .hub-boxes-study .hub-box-polygon, .hub-boxes-study .hub-box-polygon .hub-box-shape { pointer-events: none; }
+  .hub-boxes-study .hub-box-polygon .hub-box-fill { pointer-events: visible; }
+}
+/* The layer above a text note: in edit or study mode above the note editor's selected note (100000); parked
+   under a note tool it falls back to 3, so the note being written stays readable. */
+.hub-boxes-editing, .hub-boxes-study { z-index: 100001; }
+.hub-boxes-parked { z-index: 3; }
+/* Parked under a note tool: nothing of the layer catches the pointer, its handles, the study hit areas
+   (::before) included. */
+.hub-boxes-parked, .hub-boxes-parked *, .hub-boxes-parked *::before, .hub-boxes-parked *::after { pointer-events: none !important; }
+/* ===== One box: the colour class gives the hue, the box
+   is opaque in it, and its words are white. A box never sets overflow
+   (its hit area lies outside it); its spans clip themselves. ===== */
+.hub-colour-1 { --hub-hue: #1f6feb; color: var(--hub-hue); }
+.hub-colour-2 { --hub-hue: #d1242f; color: var(--hub-hue); }
+.hub-colour-3 { --hub-hue: #1a7f37; color: var(--hub-hue); }
+.hub-colour-4 { --hub-hue: #9a6700; color: var(--hub-hue); }
+.hub-colour-5 { --hub-hue: #8250df; color: var(--hub-hue); }
+.hub-colour-6 { --hub-hue: #bf3989; color: var(--hub-hue); }
+.hub-colour-7 { --hub-hue: #0a7a8a; color: var(--hub-hue); }
+.hub-colour-8 { --hub-hue: #55790d; color: var(--hub-hue); }
+.hub-box {
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 3px solid currentColor; background-color: var(--hub-hue, currentColor); text-align: center; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.hub-box-ellipse { border-radius: 50%; }
+.hub-box-polygon { border: 0; background: transparent; }
+.hub-box-shape, .hub-box > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hub-box-fill { fill: currentColor; stroke: currentColor; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.hub-box-hint, .hub-box-question {
+  position: relative; box-sizing: border-box; max-width: 100%; padding: 0 3px; color: #fff; overflow-wrap: anywhere;
+  font-size: calc(12px * var(--total-scale-factor, 1)); line-height: 1.2; pointer-events: none;
+}
+.hub-box-hint { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; }
+.hub-box-question { display: block; white-space: pre-wrap; }
+.hub-box-hint:empty, .hub-box-question:empty, .hub-box-question[hidden], .hub-box-hint[hidden] { display: none; }
+.hub-box-group {
+  position: absolute; left: 0; top: 0; z-index: 1; padding: 0 3px; border-radius: 0 0 4px 0; background-color: rgb(0 0 0 / 0.4); color: #fff;
+  font-size: calc(10px * var(--total-scale-factor, 1)); line-height: 1.3; pointer-events: none;
+}
+/* The viewer draws no number: an empty span is a small white dot. */
+.hub-box-group:empty { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .9; margin: 3px; padding: 0; }
+/* The three states (study mode). Asked: opaque with a light ring. Revealed: see-through, outline kept, no words. */
+.hub-box-hidden, .hub-box-asked { background-color: var(--hub-hue, currentColor); }
+.hub-box-polygon.hub-box-hidden, .hub-box-polygon.hub-box-asked { background-color: transparent; }
+.hub-box-asked { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.8); }
+.hub-box-polygon.hub-box-asked { box-shadow: none; }
+.hub-box-polygon.hub-box-asked .hub-box-fill { stroke: rgb(255 255 255 / 0.8); }
+.hub-box-revealed { background-color: transparent; border: 2px dashed currentColor; box-shadow: none; }
+.hub-box-polygon.hub-box-revealed { border: 0; }
+.hub-box-revealed .hub-box-fill { fill: none; stroke-dasharray: 6 4; stroke-width: 2; }
+.hub-box-revealed :is(.hub-box-hint, .hub-box-question, .hub-box-group) { display: none; }
+/* ===== Editing: every box is an outline with a 25 % fill, its
+   words in its colour; See-through (the outlines setting) takes the fill away, in
+   edit mode only (the study rule below puts it back). ===== */
+.hub-boxes-editing .hub-box, .hub-box-edit .hub-box { background-color: color-mix(in srgb, var(--hub-hue, currentColor) 25%, transparent); cursor: move; }
+.hub-boxes-editing .hub-box-polygon, .hub-box-edit .hub-box-polygon { background: transparent; }
+.hub-boxes-editing .hub-box-fill, .hub-box-edit .hub-box-fill { fill: currentColor; fill-opacity: 0.25; stroke-dasharray: none; stroke-width: 3; }
+.hub-boxes-editing .hub-box-revealed, .hub-box-edit .hub-box-revealed { border-width: 3px; border-style: solid; }
+.hub-boxes-editing :is(.hub-box-hint, .hub-box-question), .hub-box-edit :is(.hub-box-hint, .hub-box-question) { display: block; color: currentColor; }
+.hub-boxes-editing .hub-box-hint, .hub-box-edit .hub-box-hint { display: -webkit-box; }
+.hub-boxes-editing .hub-box-group, .hub-box-edit .hub-box-group { display: block; }
+.hub-boxes-outlines .hub-box { background-color: transparent; }
+.hub-boxes-outlines .hub-box-fill { fill-opacity: 0; }
+.hub-boxes-outlines.hub-boxes-study .hub-box:not(.hub-box-revealed) { background-color: var(--hub-hue, currentColor); }
+.hub-boxes-outlines.hub-boxes-study .hub-box-polygon:not(.hub-box-revealed) { background-color: transparent; }
+.hub-boxes-outlines.hub-boxes-study .hub-box:not(.hub-box-revealed) .hub-box-fill { fill-opacity: 1; }
+.hub-box-selected { outline: 2px solid Highlight; outline-offset: 2px; z-index: 1; }
+.hub-box-handle {
+  position: absolute; z-index: 2; box-sizing: border-box; width: 12px; height: 12px; transform: translate(-50%, -50%);
+  border: 2px solid Highlight; background-color: #fff; touch-action: none; pointer-events: auto;
+}
+.hub-box-handle::after { content: ""; position: absolute; inset: -6px; }
+.hub-box-handle[data-hub-handle="nw"], .hub-box-handle[data-hub-handle="n"], .hub-box-handle[data-hub-handle="ne"] { top: 0; }
+.hub-box-handle[data-hub-handle="sw"], .hub-box-handle[data-hub-handle="s"], .hub-box-handle[data-hub-handle="se"] { top: 100%; }
+.hub-box-handle[data-hub-handle="w"], .hub-box-handle[data-hub-handle="e"] { top: 50%; }
+.hub-box-handle[data-hub-handle="nw"], .hub-box-handle[data-hub-handle="w"], .hub-box-handle[data-hub-handle="sw"] { left: 0; }
+.hub-box-handle[data-hub-handle="n"], .hub-box-handle[data-hub-handle="s"] { left: 50%; }
+.hub-box-handle[data-hub-handle="ne"], .hub-box-handle[data-hub-handle="e"], .hub-box-handle[data-hub-handle="se"] { left: 100%; }
+.hub-box-handle[data-hub-handle="nw"], .hub-box-handle[data-hub-handle="se"] { cursor: nwse-resize; }
+.hub-box-handle[data-hub-handle="ne"], .hub-box-handle[data-hub-handle="sw"] { cursor: nesw-resize; }
+.hub-box-handle[data-hub-handle="n"], .hub-box-handle[data-hub-handle="s"] { cursor: ns-resize; }
+.hub-box-handle[data-hub-handle="e"], .hub-box-handle[data-hub-handle="w"] { cursor: ew-resize; }
+/* The shape being drawn: a dashed rectangle, or the outline of a shape by corners with a dot at each corner. */
+.hub-box-draft {
+  position: absolute; box-sizing: border-box; border: 2px dashed var(--focus-ring-color, #0060df); pointer-events: none;
+  background-color: color-mix(in srgb, var(--focus-ring-color, #0060df) 12%, transparent);
+}
+.hub-box-draft:has(> svg) { inset: 0; width: 100%; height: 100%; border: 0; background: none; }
+.hub-box-draft > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hub-box-draft :is(polyline, polygon, line, path) { fill: none; stroke: var(--focus-ring-color, #0060df); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.hub-box-corner { position: absolute; box-sizing: border-box; width: 12px; height: 12px; transform: translate(-50%, -50%); border: 2px solid #fff; border-radius: 50%; background-color: var(--focus-ring-color, #0060df); pointer-events: none; }
+
+/* ===== The masks with holes: the svg element paints the mask and its stroke; the div shows nothing ===== */
+.hub-box.hub-box-holed, .hub-box-holed.hub-box-hidden, .hub-box-holed.hub-box-asked {
+  background-color: transparent; border-color: transparent; box-shadow: none;
+}
+.hub-box-mask-fill { fill: currentColor; stroke: currentColor; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.hub-box-holed.hub-box-asked .hub-box-mask-fill { stroke: rgb(255 255 255 / 0.8); }
+.hub-boxes-outlines.hub-boxes-study .hub-box-holed:not(.hub-box-revealed) { background-color: transparent; }
+/* An ellipse's group dot sits inside its curve; an asked box lies above the masks drawn after it. */
+.hub-box-ellipse > .hub-box-group:empty { left: 15%; top: 15%; }
+.hub-box.hub-box-asked { z-index: 1; }
+
+/* ===== The Box window (frame window "boxes"): plain fields, 16 px (some mobile browsers zoom under 16 px), 44 px targets ===== */
+.hub-box-form { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px 12px; font-size: 15px; }
+.hub-box-form [hidden] { display: none !important; }
+.hub-box-form-row { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.hub-box-form-row > label { font-weight: 600; }
+:is(#hubBoxQuestion, #hubBoxAnswerField, #hubBoxHint) {
+  box-sizing: border-box; display: block; width: 100%; max-width: 100%; min-height: 44px; padding: 6px 8px; border: 1px solid var(--field-border-color, #8f8f9d);
+  border-radius: 4px; background-color: var(--field-bg-color, #fff); color: var(--field-color, var(--main-color, #000)); font: inherit; font-size: 16px; line-height: 1.35;
+}
+:is(#hubBoxQuestion, #hubBoxAnswerField) { resize: vertical; }
+:is(#hubBoxQuestion, #hubBoxAnswerField, #hubBoxHint, #hubBoxAnswer):focus-visible { outline: 2px solid var(--focus-ring-color, #0060df); outline-offset: 1px; }
+#hubBoxGroupLine, .hub-box-chart-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0; font-size: 14px; overflow-wrap: anywhere; }
+.hub-box-form button, .hub-box-popover button {
+  box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--field-border-color, #8f8f9d); border-radius: 4px;
+  background-color: var(--field-bg-color, #fff); color: var(--main-color, #000); font: inherit; font-size: 14px; cursor: pointer;
+}
+.hub-box-form button:hover { background-color: var(--button-hover-color); }
+#hubBoxDelete { align-self: flex-start; color: rgb(197 0 66); border-color: rgb(197 0 66); }
+#hubBoxFormTools:empty { display: none; }
+
+/* ===== The popover (the frame's anchored window "popover"): white ground, black text, in dark mode too ===== */
+.hub-box-popover {
+  box-sizing: border-box; padding: 4px 12px 12px; background: #fff; color: #000; color-scheme: light; font-size: 15px; line-height: 1.4;
+  --field-bg-color: #fff; --field-color: #000; --field-border-color: #8f8f9d; --button-hover-color: #e4e4e8;
+}
+.hub-box-popover[hidden], .hub-box-popover [hidden] { display: none !important; }
+.hub-box-popover button { margin: 2px 4px 2px 0; border-color: #8f8f9d; background-color: #f4f4f6; color: #000; }
+.hub-box-popover button:hover { background-color: #e4e4e8; }
+.hub-box-popover :is(button, textarea):focus-visible { outline: 2px solid #0060df; outline-offset: 1px; }
+.hub-box-popover-question-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin: 6px 0; }
+.hub-box-popover-question { flex: 1 1 0; min-width: 0; margin: 0; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hub-box-popover .hub-box-hint-button[aria-expanded="true"] { border-color: #0060df; background-color: #d6e4fb; box-shadow: inset 0 0 0 1px #0060df; font-weight: 600; }
+.hub-box-popover-hint { margin: 4px 0; padding: 2px 0 2px 10px; border-left: 3px solid #8f8f9d; color: #333; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hub-box-popover-answer-text { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hub-box-popover-picture { margin: 6px 0; }
+.hub-box-popover-picture canvas { display: block; box-sizing: border-box; max-width: 100%; height: auto; border: 1px solid #8f8f9d; background-color: #fff; }
+.hub-box-popover-answer { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
+.hub-box-popover-answer > label { font-size: 14px; font-weight: 600; }
+#hubBoxAnswer {
+  box-sizing: border-box; display: block; width: 100%; min-height: 4.5em; max-height: 40vh; max-height: 40dvh; padding: 6px 8px; border: 1px solid #8f8f9d;
+  border-radius: 4px; background: #fff; color: #000; font: inherit; font-size: 16px; line-height: 1.35; resize: vertical; overflow-y: auto;
+}
+.hub-box-popover-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0; }
+.hub-box-popover-line, .hub-box-popover-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0; }
+.hub-box-popover-line:empty, .hub-box-popover-tools:empty { display: none; }
+
+/* ===== The drawing window (pemacs-sketch.js) ===== */
+/* ===== The drawing window (pemacs-sketch.js): the strip above the pad, the pad that takes the finger without
+   scrolling (its size set by the script, so the ratio holds), Done and Cancel in the row the phone's sheet pins. ===== */
+.hub-sketch-window { box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 8px 12px; }
+/* A press on the pad never selects text: the window and everything in it take no selection and no callout. */
+.hub-sketch-window, .hub-sketch-window * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hub-sketch-tools { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; }
+.hub-sketch-tools button, .hub-sketch-actions button {
+  box-sizing: border-box; flex: 1 1 0; min-width: 44px; min-height: 44px; padding: 0 6px; border: 1px solid var(--field-border-color, #8f8f9d);
+  border-radius: 4px; background-color: var(--field-bg-color, #fff); color: var(--main-color, #000); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer;
+}
+.hub-sketch-tools button:hover, .hub-sketch-actions button:hover { background-color: var(--button-hover-color); }
+.hub-sketch-tools button[aria-pressed="true"] { border-color: var(--focus-ring-color, var(--main-color)); box-shadow: inset 0 0 0 1px var(--focus-ring-color, var(--main-color)); font-weight: 600; }
+.hub-sketch-window :is(button, canvas):focus-visible { outline: 2px solid var(--focus-ring-color, var(--main-color, #0060df)); outline-offset: 1px; }
+canvas.hub-sketch-pad { display: block; min-height: 0; border: 1px solid #8f8f9d; background-color: #fff; cursor: crosshair; touch-action: none; }
+.hub-sketch-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* The File fold's mode row. */
+.hub-boxes-modes { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.hub-boxes-modes button[aria-pressed="true"] { background-color: var(--button-hover-color); border-color: var(--focus-ring-color, var(--main-color)); font-weight: 600; }
+/* A gap between the Boxes tab's button groups. */
+.hub-boxes-gap { display: inline-block; width: 8px; }
+
+/* ===== The phone (below 700 px): no row gap, narrower buttons, nothing makes the page wider ===== */
+@media (max-width: 699px) {
+  .hub-boxes-bar { gap: 0 2px; font-size: 13px; }
+  .hub-boxes-bar button { padding: 0 6px; }
+  .hub-boxes-gap { width: 2px; }
+}

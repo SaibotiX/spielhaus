@@ -1,0 +1,181 @@
+/* rooms/hub2/www/ai/ai.css — the AI tab's pages (/hub/ai, its Workflows
+   and Scratchpad pages, and /hub/ai/frame), linked only there: the small
+   row of tabs under the title, the terminal area alone (on /hub/ai its
+   height is set by terminal.js, the rest of the window; the height here
+   is what shows until the script ran; in the frame it fills the iframe),
+   the line above it that shows only while it speaks, the Workflows
+   section and the scratchpad's notes (their details keep their line
+   breaks). Narrow screens first, and a docked window of
+   about 300 px in the frame. No unit of the viewport's height: the frame
+   fills its iframe through percentages. */
+
+/* The shared button rule sets a display, which would show a hidden one. */
+.page-ai [hidden] {
+  display: none;
+}
+
+/* The tabs: Terminal, Workflows, Scratchpad. */
+.ai-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ai-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0 0.8rem;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.ai-tab[aria-current] {
+  border-bottom-color: var(--accent);
+  color: inherit;
+  font-weight: 600;
+}
+
+/* The title sits close to the tabs, the same on all three pages. */
+.page-ai h1 {
+  margin-bottom: 0.4rem;
+}
+
+/* The terminal page: a wider column and no long foot under the terminal. */
+body.ai-terminal-page main {
+  max-width: 72rem;
+  padding-bottom: 0.5rem;
+}
+
+.page-ai #aiTermState {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+}
+
+.ai-term {
+  height: 22rem;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #000000;
+  overflow: hidden;
+}
+
+/* A focused field under 16 px makes some mobile browsers zoom the page. */
+.ai-term .xterm-helper-textarea {
+  font-size: 16px;
+}
+
+/* The scratchpad: a note's kind, workspace and day, its summary, its
+   details as written (line breaks kept), and its Done button. */
+.ai-pad {
+  margin-top: 1.5rem;
+}
+
+.ai-pad-note .title,
+.ai-pad-note .meta,
+.ai-pad-details {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ai-pad-details {
+  margin-top: 0.2rem;
+  white-space: pre-wrap;
+}
+
+.ai-pad-note form {
+  margin: 0.4rem 0 0;
+}
+
+/* Workflows. */
+.ai-flow .title,
+.ai-flow .meta {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ai-jobs {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.ai-job {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+}
+
+.ai-job-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ai-run {
+  margin: 0.8rem 0;
+}
+
+.ai-log {
+  max-height: 16rem;
+  margin: 0;
+  padding: 0.5rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--paper);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai-new {
+  display: grid;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+.ai-new button {
+  justify-self: start;
+}
+
+@media (min-width: 800px) {
+  .ai-term {
+    height: 28rem;
+  }
+}
+
+/* The frame: the bare terminal filling the viewer's iframe. */
+html.ai-frame-root,
+body.ai-frame {
+  height: 100%;
+}
+
+body.ai-frame main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: none;
+  padding: 0.4rem max(0.5rem, env(safe-area-inset-right)) 0.4rem
+    max(0.5rem, env(safe-area-inset-left));
+}
+
+body.ai-frame #aiTermState {
+  flex: none;
+}
+
+body.ai-frame .ai-term {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 8rem;
+}
+
+.page-ai button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

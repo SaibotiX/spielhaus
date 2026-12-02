@@ -1,0 +1,19 @@
+{
+  "name": "swarm",
+  "title": "Swarm",
+  "description": "The house's own torrent index. Every entry is checked for dead ends.",
+  "tier": 2,
+  "namespace": "browser-tunnel",
+  "door": "documents",
+  "ports": { "swarm": 8098, "bitmagnet": 3333, "bitmagnet-dht": 3334, "probe-dht": 3336 },
+  "ram_mb": 0,
+  "unthrottled": "2026-01-01",
+  "needs": [],
+  "links": [
+    { "title": "Swarm", "path": "/swarm/" }
+  ],
+  "rotate": { "env": ["SWARM_PASSWORD", "SWARM_API_KEY"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/bitmagnet-io/bitmagnet/releases",
+  "version": "0.1.0"
+}

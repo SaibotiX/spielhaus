@@ -1,0 +1,14 @@
+/* rooms/world/www/games/reading/reading.css — the reading game's own looks:
+   the questions and marks around a reading. (The window the book is read in
+   is a window on another room: world.css, "a window on another room".) The
+   game brings this sheet itself (reader/window.js); every class starts with
+   wd-, like the rest of the page. */
+
+.wd-task { margin-top: 12px; }
+.wd-task p { margin: 6px 0; }
+.wd-question { margin-top: 14px; }
+.wd-question .wd-field { margin-top: 6px; resize: vertical; }
+.wd-question p { margin: 4px 0; }
+.wd-answer { padding: 6px 12px; background: #fff; border: 2px solid var(--wd-ink); border-radius: 12px; }
+.wd-partly { color: #b7791f; }
+

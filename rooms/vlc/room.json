@@ -1,0 +1,22 @@
+{
+  "name": "vlc",
+  "title": "VLC",
+  "description": "Play any film or song; go on where you left off.",
+  "tier": 2,
+  "namespace": "plain",
+  "door": "documents",
+  "ports": { "vlc": 8097 },
+  "ram_mb": 1024,
+  "needs": [],
+  "links": [
+    { "title": "VLC", "path": "/vlc/" }
+  ],
+  "rotate": { "env": ["VLC_PASSWORD", "VLC_API_KEY"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://tracker.debian.org/pkg/vlc",
+  "version": "0.1.0",
+  "app": {
+    "version": "3.0.24-0+deb13u1",
+    "sha256": "87ab9480b9508147e09b5e0ee130e361d2e12ffc4158d6dca815c2a1a3426105"
+  }
+}

@@ -1,0 +1,9 @@
+# rooms/read/Caddyfile — route for the read room (door: documents).
+# Kavita takes /read/ as its base path (BaseUrl in data/read/appsettings.json,
+# rendered by init.sh), so the prefix is passed through. Kavita keeps its own
+# login; the documents door is a separate browser origin because a book can
+# carry hostile content. No `log` directive.
+@read path /read /read/*
+handle @read {
+	reverse_proxy spielhaus-read:5000
+}

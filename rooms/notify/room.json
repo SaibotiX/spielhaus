@@ -1,0 +1,17 @@
+{
+  "name": "notify",
+  "title": "Notify",
+  "description": "Messages from the house to your devices.",
+  "tier": 1,
+  "namespace": "plain",
+  "door": "notify",
+  "ports": { "ntfy": 80 },
+  "ram_mb": 64,
+  "needs": [],
+  "links": [
+    { "title": "Notify", "path": "/" }
+  ],
+  "rotate": { "env": ["NOTIFY_PASSWORD", "NOTIFY_TOKEN"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/binwiederhier/ntfy/releases"
+}

@@ -1,0 +1,12 @@
+{
+  "about": "A container the player feeds with what is carried in the bag. What it holds is a supply that another feature of the place runs on.",
+  "stands": "once",
+  "settings": {
+    "name": { "kind": "text" },
+    "takes": { "kind": "text" },
+    "each": { "kind": "number", "least": 1 },
+    "holds": { "kind": "number", "least": 1 },
+    "start": { "kind": "number", "default": 0, "least": 0 },
+    "sprite": { "kind": "sprite" }
+  }
+}

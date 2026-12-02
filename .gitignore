@@ -1,0 +1,5 @@
+/.env
+/.generated/
+/data/
+/notes/
+__pycache__/

@@ -1,0 +1,48 @@
+# rooms/hub2/compose.yaml — the hub room: the week, files, PDF
+# viewer and imports, the house's own code run by the pinned official
+# Python image. A plain room: no network_mode, no networks, so it lands on
+# the internal spielhaus-plain network (no route out); Caddy reaches it as
+# spielhaus-hub2:8090. The hub talks to one other room, the AI room, and only
+# through two socket files in data/link (mounted at /link, mode 700, made
+# by both rooms' init.sh), never over a network. Paths are relative to
+# the repository root. Runs as PUID:PGID with every capability dropped.
+# The code (app/) and the pages (www/) are mounted read-only from the
+# checkout; www must sit at /www, the sibling of /app, where the code
+# looks for it. init.sh restarts the container when their hash changed.
+services:
+  hub2:
+    image: python:3.14.8-alpine
+    container_name: spielhaus-hub2
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /app
+    # -B no byte-code files (the code is read-only), -E no PYTHON* variables,
+    # -s no user site directory
+    command: ["python3", "-B", "-E", "-s", "/app/main.py"]
+    environment:
+      - TZ=${TZ}
+      - HUB_DATA=/data
+      - HUB2_PASSWORD=${HUB2_PASSWORD}     # the page login; the hub refuses to start when empty
+      - HUB2_API_KEY=${HUB2_API_KEY}       # bearer key for scripts
+      - HUB_LINK=/link                     # the AI link's socket files (hub.sock, ai.sock)
+    volumes:
+      - ./data/hub2:/data
+      - ./rooms/hub2/app:/app:ro
+      - ./rooms/hub2/www:/www:ro
+      - ./data/link:/link
+    # a private /tmp for temporary files
+    tmpfs:
+      - /tmp:size=128m,mode=1777,nosuid,nodev,noexec
+    mem_limit: 384m                        # room.json ram_mb
+    pids_limit: 512
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # a plain room probes its own URL with the HTTP client the image ships.
+      # /hub/ping answers 503 once the scheduler stalled, so this fails then.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8090/hub/ping || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

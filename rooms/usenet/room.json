@@ -1,0 +1,17 @@
+{
+  "name": "usenet",
+  "title": "Usenet",
+  "description": "The Usenet downloads: follow, pause, remove.",
+  "tier": 1,
+  "namespace": "tunnel",
+  "door": "main",
+  "ports": { "sabnzbd": 8085 },
+  "ram_mb": 768,
+  "needs": [],
+  "links": [
+    { "title": "Usenet", "path": "/usenet" }
+  ],
+  "rotate": { "env": [], "password": ["USENET_PASSWORD", "USENET_API_KEY", "USENET_NZB_KEY"] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/sabnzbd/sabnzbd/releases"
+}

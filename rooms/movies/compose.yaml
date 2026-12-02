@@ -1,0 +1,46 @@
+# rooms/movies/compose.yaml — the movies room: Radarr 6.4.4, the store that
+# finds films, hands them to the download clients the operator set up and imports them into
+# /library/movies with hardlinks, in the main tunnel's namespace.
+# Paths are relative to the repository root.
+# It mounts the whole library (one mount, so hardlinks between
+# /library/downloads and /library/movies work).
+# The API key, base path, port, login mode and telemetry switch come from the
+# environment (RADARR__..., the application's name, never the room's);
+# wire.sh sets the user and password through PUT /config/host.
+services:
+  movies:
+    image: ghcr.io/linuxserver/radarr:6.4.4
+    container_name: spielhaus-movies
+    restart: unless-stopped
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=002
+      - RADARR__SERVER__URLBASE=/movies
+      - RADARR__SERVER__PORT=7878
+      - RADARR__AUTH__METHOD=Forms
+      - RADARR__AUTH__REQUIRED=Enabled
+      - RADARR__AUTH__APIKEY=${MOVIES_API_KEY}
+      - RADARR__LOG__ANALYTICSENABLED=False
+    volumes:
+      - ./data/movies:/config
+      - ./data/library:/library
+    mem_limit: 512m
+    pids_limit: 512
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, KILL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer), then Radarr's anonymous ping under its base path
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:9999 && curl -fsS -o /dev/null http://127.0.0.1:7878/movies/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s

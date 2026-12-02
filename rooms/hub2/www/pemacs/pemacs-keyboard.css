@@ -1,0 +1,80 @@
+/* rooms/hub2/www/pemacs/pemacs-keyboard.css — Keyboard mode's style: the cursor (div.hub-textcursor) and the mark's runs
+   (div.hub-textmark) in the page's box layer, the bar's section "Keyboard" (#hubKeyboardBadge, #hubKeyboardWhere,
+   #hubKeyboardMark, #hubKeyboardHeld and its buttons), the Edit Mode's held outline (.hub-box.hub-box-held) and draft
+   (.hub-textshape-draft), the passing layer of the right-button copy (.hub-boxes.hub-boxes-passing), the Boxes tab's
+   Keyboard toggle.
+   Colours from the viewer's variables (dark mode follows); 44 px targets. No import, no fixed position. */
+
+/* ===== The cursor and the mark: inside the layer, above the boxes, never in the pointer's way ===== */
+.hub-textcursor, .hub-textmark {
+  position: absolute; box-sizing: border-box; pointer-events: none; border-radius: 2px;
+}
+.hub-textcursor {
+  z-index: 4; border: 2px solid var(--focus-ring-color, #0060df);
+  background-color: color-mix(in srgb, var(--focus-ring-color, #0060df) 15%, transparent);
+}
+.hub-textmark {
+  z-index: 3; border: 2px dashed var(--focus-ring-color, #0060df);
+  background-color: color-mix(in srgb, var(--focus-ring-color, #0060df) 8%, transparent);
+}
+.hub-textcursor[hidden], .hub-textmark[hidden] { display: none; }
+/* the marked words are the document's selection (so Ctrl+C copies them), and the hub turns on pdf.js's
+   floating Highlight button, which pdf.js appends to the text layer for any selection there; it would pop up
+   on every move while the mark stands. A hub rule over the vendored element (the vendored style sheet is left as released); no other vendored element gets a rule. */
+html[data-hub-mode="keyboard"] .textLayer > .editToolbar { display: none; }
+/* a lighter selection over the text layer while the mode stands, so the marked words and the right-button
+   drag's selection keep the dashed marks readable. */
+html[data-hub-mode="keyboard"] .textLayer span::selection {
+  background-color: color-mix(in srgb, var(--focus-ring-color, #0060df) 25%, transparent);
+}
+
+/* ===== The bar's section ===== */
+div:has(> #hubKeyboardBadge) { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-width: 0; }
+div:has(> #hubKeyboardBadge) > button {
+  box-sizing: border-box; min-width: 44px; min-height: 44px; margin: 0; cursor: pointer;
+}
+#hubKeyboardBadge[aria-pressed="true"], html[data-hub-mode="keyboard"] #hubKeyboardBadge {
+  background-color: var(--focus-ring-color, #0060df); border-color: var(--focus-ring-color, #0060df); color: #fff; font-weight: 600;
+}
+#hubKeyboardWhere, #hubKeyboardMark, #hubKeyboardHeld {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 13px; line-height: 44px;
+  white-space: nowrap; opacity: 0.8;
+}
+#hubKeyboardWhere[hidden], #hubKeyboardMark[hidden], #hubKeyboardHeld[hidden] { display: none; }
+#hubKeyboardMark { font-weight: 600; opacity: 1; }
+
+/* ===== The Edit Mode and the copy gesture ===== */
+/* the held shape, a thicker dashed outline in the focus colour; the box keeps its own fill and border. */
+.hub-box.hub-box-held {
+  outline: 3px dashed var(--focus-ring-color, #0060df); outline-offset: 2px; z-index: 1;
+}
+/* the preview of the held shape's plan (not .hub-box-draft, the editor's own mouse draft of pemacs-boxes.css), above
+   the boxes and below the cursor (z-index 4). */
+.hub-textshape-draft {
+  position: absolute; z-index: 3; box-sizing: border-box; pointer-events: none;
+  border: 2px dashed var(--focus-ring-color, #0060df);
+  background-color: color-mix(in srgb, var(--focus-ring-color, #0060df) 12%, transparent);
+}
+.hub-textshape-draft[hidden] { display: none; }
+/* the layer lets the pointer through while the right-button drag selects the text under it. */
+.hub-boxes.hub-boxes-passing { pointer-events: none; }
+/* Its handles, grips and a focused stacked text box set pointer-events: auto; the parked form of pemacs-boxes.css holds them. */
+.hub-boxes.hub-boxes-passing * { pointer-events: none !important; }
+/* "Edit Mode", the note beside "Mark set", bold like it. */
+#hubKeyboardHeld { font-weight: 600; opacity: 1; }
+
+/* The boxes' button in edit mode: pressed while the mode is on. */
+#hubBoxKeyboard { min-width: 44px; min-height: 44px; }
+#hubBoxKeyboard[aria-pressed="true"] {
+  background-color: var(--button-active-color, var(--button-hover-color)); border-color: var(--focus-ring-color, #0060df); font-weight: 600;
+}
+
+/* ===== The phone: nothing of the mode on a narrow window or a coarse pointer ===== */
+@media (max-width: 699px) {
+  .hub-keyboard-only { display: none; }
+  #hubKeyboardWhere, #hubKeyboardMark, #hubKeyboardHeld { font-size: 12px; padding: 0 2px; }
+}
+@media (pointer: coarse) {
+  .hub-keyboard-only { display: none; }
+  html [data-hub-action="keyboard.toggle"] { display: none; }
+}

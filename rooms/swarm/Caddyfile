@@ -1,0 +1,15 @@
+# rooms/swarm/Caddyfile — route for the Swarm room (door: documents, as
+# room.json says: the room shows names that strangers gave their torrents).
+# The room lives in the house's second tunnel, so Caddy reaches it at
+# that tunnel's container, spielhaus-browser-tunnel:8098. It is its own base path
+# (/swarm), so the prefix is passed through. Every request of the page is a
+# small JSON body or none: 1 MiB is the coarse second limit behind the
+# room's own (64 KiB). The room sends its own Content-Security-Policy and
+# nosniff. bitmagnet's own port is not routed. No `log` directive.
+@swarm path /swarm /swarm/*
+handle @swarm {
+	request_body {
+		max_size 1MiB
+	}
+	reverse_proxy spielhaus-browser-tunnel:8098
+}

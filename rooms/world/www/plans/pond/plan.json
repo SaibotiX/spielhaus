@@ -1,0 +1,11 @@
+{
+  "about": "A pond in which koi live. It is fed with cards: every few cards the player answered bring a koi, a full pond gives its oldest to its tree as a brooch, and a day with too few cards costs it its rarest.",
+  "stands": "area",
+  "settings": {
+    "fed_by": { "kind": "feature", "plan": "cards" },
+    "each": { "kind": "number", "default": 5, "least": 1, "most": 100 },
+    "holds": { "kind": "number", "default": 8, "least": 1, "most": 40 },
+    "daily": { "kind": "number", "default": 0, "least": 0, "most": 1000 },
+    "stock": { "kind": "shares", "in": "plans/pond/koi" }
+  }
+}

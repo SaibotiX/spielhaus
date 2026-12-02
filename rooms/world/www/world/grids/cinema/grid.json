@@ -1,0 +1,102 @@
+{
+  "title": "The open-air cinema",
+  "rows": [
+    "      mmmmmmSmmmmmm",
+    "    mmmmmmmmmmmmmmmmm",
+    "  mmppmmmmmmJmLmmmmmmmm",
+    " mmmppmmmmmmrmmmmmmmmmmm",
+    "mmmmmmmmmmmmrmmmmmmmmmmmm",
+    "mmmmmmmmmmmmrmmmmmmmmmmmm",
+    "mmmmmmmmmmmmrmmmmmmmmmmmm",
+    " mmmmmmmmmmmrmmmmmmmmmmm",
+    "  mmmmmmmmmmrmmmmmmmmmm",
+    "       mmmmmrmmppmmm",
+    "       mmmmmrmmppmmm",
+    "        mmmmrmmmmmm",
+    "         mmmrmmmmm",
+    "          mmrmmmm",
+    "           mrmmm",
+    "           mrmm",
+    "            G"
+  ],
+  "legend": {
+    "m": {
+      "ground": [
+        "meadow"
+      ]
+    },
+    "r": {
+      "ground": [
+        "meadow",
+        "world/paths/road"
+      ]
+    },
+    "G": {
+      "ground": [
+        "meadow",
+        "world/paths/road"
+      ],
+      "gate": "south"
+    },
+    "S": {
+      "ground": [
+        "meadow"
+      ],
+      "feature": "screen"
+    },
+    "J": {
+      "ground": [
+        "meadow"
+      ],
+      "thing": "projector",
+      "feature": "projector"
+    },
+    "L": {
+      "ground": [
+        "meadow"
+      ],
+      "feature": "lamp"
+    },
+    "p": {
+      "ground": [
+        "meadow",
+        "plans/plot/soil"
+      ],
+      "feature": "bed"
+    }
+  },
+  "features": {
+    "screen": {
+      "plan": "screen",
+      "size": [
+        8,
+        4.5
+      ],
+      "raise": 0.75,
+      "runs_on": "lamp"
+    },
+    "projector": {
+      "plan": "control",
+      "of": "screen"
+    },
+    "lamp": {
+      "plan": "container",
+      "name": "lamp",
+      "takes": "sunfruit",
+      "each": 120,
+      "holds": 900,
+      "start": 300,
+      "sprite": "lamp"
+    },
+    "bed": {
+      "plan": "plot",
+      "crop": "sunfruit"
+    }
+  },
+  "wildlife": [
+    {
+      "kind": "cubeling",
+      "count": 4
+    }
+  ]
+}

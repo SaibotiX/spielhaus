@@ -1,0 +1,78 @@
+{
+  "title": "The reading glade",
+  "rows": [
+    "      mmmNmmm",
+    "    mmmmmrmmmmm",
+    "  mmmmmmmrmmmmmmm",
+    " mmmSmmmmrmmmmmmmm",
+    "mmmmmmmmmrmmmmmSmmm",
+    "mmmmmmmmmrmmmmmmmmm",
+    "mmmmmmmmmrmmmmmmmmm",
+    "mmmmmmmKmEmemmmmmmm",
+    " mmmmmmmmmmmmmmmmm",
+    "  mmSmmmmmmmmmmmm",
+    "    mmmmmmmmmmm",
+    "      mmmmmmm"
+  ],
+  "legend": {
+    "m": {
+      "ground": [
+        "moss"
+      ]
+    },
+    "r": {
+      "ground": [
+        "moss",
+        "world/paths/road"
+      ]
+    },
+    "N": {
+      "ground": [
+        "moss",
+        "world/paths/road"
+      ],
+      "gate": "north"
+    },
+    "K": {
+      "ground": [
+        "moss"
+      ],
+      "thing": "desk"
+    },
+    "S": {
+      "ground": [
+        "moss"
+      ],
+      "thing": "stack"
+    },
+    "E": {
+      "ground": [
+        "moss",
+        "world/paths/road"
+      ],
+      "encounter": "desk"
+    },
+    "e": {
+      "ground": [
+        "moss"
+      ],
+      "solid": true,
+      "rest": "desk"
+    }
+  },
+  "encounters": {
+    "desk": {
+      "opponent": "shiori",
+      "game": "reading",
+      "difficulty": "easy",
+      "title": "The keeper of the pages",
+      "badge": "First pages"
+    }
+  },
+  "wildlife": [
+    {
+      "kind": "cubeling",
+      "count": 3
+    }
+  ]
+}

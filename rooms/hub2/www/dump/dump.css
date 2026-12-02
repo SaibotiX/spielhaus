@@ -1,0 +1,39 @@
+/* rooms/hub2/www/dump/dump.css — the Import pages: the upload box with its
+   list of sent files, the list of imports, the plan's rows (one card per
+   file, its name field with the real ending beside it, the dates found in
+   it) and what went where. One column at 390 px; the times of a date sit
+   side by side from 480 px. */
+.dump-upload { display: grid; gap: 0.6rem; }
+.dump-upload input[type="file"] { width: 100%; }
+.dump-new.drop-active, .dump-more.drop-active { outline: 2px dashed var(--accent); outline-offset: 4px; }
+.dump-progress { margin: 0; padding-left: 1.2rem; max-height: 18rem; overflow-y: auto; }
+.dump-progress:empty { display: none; }
+.dump-progress li { overflow-wrap: anywhere; }
+.dump-progress li.refused { color: var(--warm); }
+
+.dump-entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.dump-entry .title { overflow-wrap: anywhere; }
+
+.dump-review { display: grid; gap: 0.8rem; margin: 1rem 0; }
+.dump-row { margin: 0; min-width: 0; }
+.dump-row legend { font-weight: 600; overflow-wrap: anywhere; padding: 0 0.3rem; }
+.dump-row .meta { overflow-wrap: anywhere; }
+.dump-name { display: flex; align-items: center; gap: 0.3rem; }
+.dump-name input { flex: 1 1 auto; min-width: 0; }
+.dump-ext { flex: none; color: var(--muted); }
+.dump-notes { margin: 0; padding-left: 1.2rem; }
+.dump-date { margin: 0; display: grid; gap: 0.4rem; border: 1px solid var(--line); border-radius: 0.5rem; }
+.dump-date-head { font-weight: 600; font-size: 0.9rem; }
+.dump-when { display: grid; grid-template-columns: 1fr; gap: 0.4rem; }
+.dump-when p { margin: 0; }
+.dump-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.dump-results { margin: 0; padding: 0; list-style: none; }
+.dump-done { padding: 0.6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.dump-entries-made { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+.dump-refused ul { margin: 0; padding-left: 1.2rem; }
+.dump-refused li { overflow-wrap: anywhere; }
+
+@media (min-width: 480px) {
+  .dump-when { grid-template-columns: 2fr 1fr 1fr; }
+}

@@ -1,0 +1,60 @@
+# rooms/books/compose.yaml — the books room: Bindery 1.44.0, the store that
+# finds e-books through the indexers the operator adds, hands them to the
+# download clients the operator adds, and imports them into /library/books by
+# hardlink, in the main tunnel's namespace.
+# Paths are relative to the repository root. It mounts the whole library
+# (one mount, so hardlinks between /library/downloads and /library/books
+# work).
+#
+# The image is distroless and runs as `user:`, nothing added back.
+# It has neither curl nor wget nor a shell, so it cannot run the tunnel probe:
+# the image's own healthcheck (`/bindery healthcheck`, loopback only, which
+# would stay "healthy" inside a dead namespace) is switched off, and `heal`
+# covers the room with its StartedAt rule.
+#
+# BINDERY_API_KEY seeds the key on the first start only (Bindery keeps it in
+# its database afterwards). BINDERY_TRUSTED_PROXY names Caddy's /32 so the
+# session cookie gets `Secure` and OPDS links get https behind the doors
+# (the room is reached only over https). BINDERY_DOWNLOAD_ALLOW_LOOPBACK lets Bindery fetch
+# from a service on the namespace loopback, should the operator point it at
+# one; every sibling there keeps its own login. BINDERY_DOWNLOAD_DIR is the
+# whole download area, because Bindery accepts a client's completed folder
+# only inside it; it is not a watch folder. BINDERY_DOWNLOAD_RETENTION_DAYS trims finished download rows,
+# which name titles, after 7 days (no room keeps a long history; Bindery's default is 90).
+services:
+  books:
+    image: ghcr.io/vavallee/bindery:v1.44.0
+    container_name: spielhaus-books
+    restart: unless-stopped
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true
+    user: "${PUID}:${PGID}"
+    environment:
+      - TZ=${TZ}
+      - BINDERY_PUID=${PUID}
+      - BINDERY_PGID=${PGID}
+      - BINDERY_PORT=8787
+      - BINDERY_URL_BASE=/books
+      - BINDERY_DATA_DIR=/config
+      - BINDERY_DB_PATH=/config/bindery.db
+      - BINDERY_DOWNLOAD_DIR=/library/downloads
+      - BINDERY_LIBRARY_DIR=/library/books
+      - BINDERY_API_KEY=${BOOKS_API_KEY}
+      - BINDERY_TELEMETRY_DISABLED=true
+      - BINDERY_TRUSTED_PROXY=172.29.1.2/32
+      - BINDERY_DOWNLOAD_ALLOW_LOOPBACK=true
+      - BINDERY_DOWNLOAD_RETENTION_DAYS=7
+    volumes:
+      - ./data/books:/config
+      - ./data/library:/library
+    mem_limit: 256m
+    pids_limit: 512
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # neither curl nor wget in the image: no tunnel probe possible, see above
+      disable: true

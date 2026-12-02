@@ -1,0 +1,92 @@
+{
+  "start": {
+    "grid": "house",
+    "spawn": "bed"
+  },
+  "home": "oasis",
+  "spaces": {
+    "overworld": {
+      "color": "#1f4737",
+      "between": {
+        "ground": "world/forest/floor",
+        "thing": "world/forest/tree"
+      },
+      "trail": {
+        "verge": "world/paths/verge",
+        "road": "world/paths/road"
+      }
+    },
+    "house": {
+      "color": "#15121c",
+      "between": null
+    }
+  },
+  "grids": {
+    "house": {
+      "space": "house",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "oasis": {
+      "space": "overworld",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "kotoba": {
+      "space": "overworld",
+      "at": [
+        40,
+        2
+      ]
+    },
+    "dokusho": {
+      "space": "overworld",
+      "at": [
+        27,
+        20
+      ]
+    },
+    "cinema": {
+      "space": "overworld",
+      "at": [
+        24,
+        -11
+      ]
+    },
+    "ankirion": {
+      "space": "overworld",
+      "at": [
+        7,
+        26
+      ]
+    }
+  },
+  "trails": {
+    "grove-road": [
+      "oasis/east",
+      "kotoba/west"
+    ],
+    "glade-path": [
+      [
+        36,
+        12
+      ],
+      "dokusho/north"
+    ],
+    "cinema-path": [
+      [
+        36,
+        12
+      ],
+      "cinema/south"
+    ],
+    "pond-path": [
+      "oasis/south",
+      "ankirion/north"
+    ]
+  }
+}

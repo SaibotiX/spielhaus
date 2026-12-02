@@ -1,0 +1,44 @@
+/* rooms/world/www/plans/pond/pond.css — the looks of what a pond, its tree
+   and its book show in their windows: a row for a koi, the facts of one,
+   the kinds that may come, the brooches of a tree, a page of the book. The
+   pond brings this sheet itself (window.js); every class starts with wd-,
+   like the rest of the page. */
+
+.wd-koi-standing { margin: 4px 0 12px; font-weight: 600; }
+.wd-koi-head { margin-top: 16px; }
+.wd-koi-row { flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; }
+.wd-koi-row canvas { flex: none; }
+.wd-koi-row-words { display: flex; flex-direction: column; min-width: 0; }
+.wd-koi-stock { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.wd-koi-stock li { display: flex; align-items: center; gap: 8px; }
+
+.wd-koi-facts p { margin: 6px 0; }
+.wd-koi-shown {
+  display: grid; place-items: center; padding: 12px 8px; margin: 6px 0 10px; overflow: hidden;
+  background: #2f7f9c; border: 2px solid var(--wd-ink); border-radius: 14px;
+}
+.wd-koi-shown canvas { max-width: 100%; height: auto; }
+.wd-koi-gone canvas { opacity: 0.45; }
+.wd-koi-name { margin: 0; font-size: 1.1rem; }
+.wd-koi-line { font-weight: 600; }
+.wd-koi-line:empty { display: none; }
+.wd-koi-cards { list-style: none; margin: 8px 0 0; padding: 0; }
+.wd-koi-cards li { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid #e6dcc6; overflow-wrap: anywhere; }
+.wd-koi-ease { flex: none; width: 3.2em; color: var(--wd-soft); font-weight: 600; }
+
+/* a tree's brooches, each a button; an empty place between them is a shadow */
+.wd-brooches { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
+.wd-brooch {
+  width: 64px; height: 64px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: transparent; border: 2px solid transparent; border-radius: 14px;
+}
+.wd-brooch:hover, .wd-brooch:focus-visible { outline: 0; border-color: var(--wd-ink); }
+.wd-brooch-on { background: #ffe9d6; border-color: var(--wd-ink); }
+.wd-brooch-place { width: 64px; height: 64px; display: grid; place-items: center; }
+
+/* a page of the book */
+.wd-book-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.wd-book-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 2px; }
+.wd-book-row > div { flex: 1 1 220px; min-width: 0; }
+.wd-book-row p { margin: 2px 0; }
+.wd-book-row canvas { flex: none; }

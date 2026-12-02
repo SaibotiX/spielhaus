@@ -1,0 +1,11 @@
+{
+  "about": "A screen that shows the house's films. The player chooses one at its control, a countdown runs, and the film plays on the screen in the world; where the window cannot hold the screen, the film plays in a window of its own.",
+  "stands": "once",
+  "settings": {
+    "shows": { "kind": "texts", "default": ["series", "movies", "tube"], "of": ["series", "movies", "tube"] },
+    "size": { "kind": "numbers", "default": [8, 4.5], "length": 2, "least": 1 },
+    "raise": { "kind": "number", "default": 1, "least": 0 },
+    "count": { "kind": "number", "default": 5, "least": 0 },
+    "runs_on": { "kind": "feature", "plan": "container", "default": "" }
+  }
+}

@@ -1,0 +1,54 @@
+/* rooms/world/www/apps/ankifeed/ankifeed.css — the looks of Card Feed: the
+   line in its ribbon, the two sides of a card, the thin line that shows how
+   much of a side's time is gone, and the few things of its screens that are
+   its own. The app brings this sheet itself (app.js fetches it). The ribbon
+   as such, its beams and its glass, is the phone's (phone/phone.css). Every
+   class of the feed starts with wd-feed-. */
+
+/* --- the line in the ribbon --- */
+
+/* the part of the glass between the ribbon's two points */
+.wd-feed {
+  position: absolute; left: var(--wd-phone-left); right: var(--wd-phone-right);
+  top: var(--wd-phone-top); bottom: var(--wd-phone-bottom);
+  display: grid; align-items: center; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.wd-feed-line {
+  margin: 0; padding: 0 6px; text-align: center; text-wrap: balance; overflow-wrap: anywhere;
+  font-size: 1.06rem; line-height: 1.34; font-weight: 600; letter-spacing: 0.01em; color: #fffaf0;
+  /* a card shown as it is can be long: so many lines, and no more */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
+}
+.wd-feed-line[lang="ja"] { font-size: 1.16rem; font-weight: 500; }
+/* the back of a card: the answer, in a warmer white */
+.wd-feed-answer .wd-feed-line { color: #ffe9b8; }
+/* no card: a sentence that says why, more quietly */
+.wd-feed-says .wd-feed-line { font-size: 0.95rem; font-weight: 500; color: #c9cfe6; }
+.wd-feed-in { animation: wd-feed-in 0.28s ease-out; }
+
+/* how much of this side's time is gone: a thin line at the foot of the glass */
+.wd-feed-time { position: absolute; left: 6px; right: 6px; bottom: 1px; height: 2px; overflow: hidden; border-radius: 1px; }
+.wd-feed-gone {
+  display: block; height: 100%; background: rgba(255, 250, 240, 0.42); transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.1s linear;
+}
+.wd-feed-says .wd-feed-time { visibility: hidden; }
+/* held, or the mouse rests on it: the feed waits */
+.wd-feed-held .wd-feed-gone { background: rgba(255, 217, 102, 0.9); }
+
+/* the two sides of the card: the ribbon's glass, front and back */
+.wd-phone-ribbon .wd-phone-glass:has(.wd-feed-answer) { background: rgba(38, 31, 58, 0.86); }
+
+/* --- on the app's screens --- */
+
+.wd-feed-prompt {
+  margin: 6px 0; padding: 8px 10px; font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere;
+  background: #f6ead2; box-shadow: inset 3px 0 var(--wd-ink);
+}
+
+@keyframes wd-feed-in { from { transform: translateY(7px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-feed-in { animation: none; }
+  .wd-feed-gone { transition: none; }
+}

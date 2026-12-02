@@ -1,0 +1,310 @@
+/* rooms/hub2/www/core/style.css — the hub's base stylesheet: the colour
+   tokens (light, dark, print), the base elements, the sticky header with
+   the main menu and its optional button, buttons, forms, cards, notices,
+   the shared list and line pieces, badges, the login page and the
+   Settings page's folds. Plain and readable, phone width first (one
+   column at 390 px, tap targets of at least 44 px), a wider layout from
+   800 px, printable. The shell links it first, then each feature's own
+   stylesheets in feature order. No inline style, no external font, image
+   or import. */
+
+:root {
+  --ink: #1f2328;
+  --muted: #5b6168;
+  --paper: #ffffff;
+  --soft: #f4f6f8;
+  --line: #d6d9dd;
+  --accent: #2f5fb3;
+  --on-accent: #ffffff;
+  --warm: #9a3412;
+  --warm-bg: #fff4ec;
+  --now-bg: #eaf1fc;
+  --ok: #2e7d32;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e6e8eb;
+    --muted: #a3a9b0;
+    --paper: #16181b;
+    --soft: #1f2226;
+    --line: #33373c;
+    --accent: #8ab4f8;
+    --on-accent: #10161f;
+    --warm: #fdba74;
+    --warm-bg: #2a2018;
+    --now-bg: #1b2433;
+    --ok: #81c784;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body { margin: 0; }
+
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0.75rem max(1rem, env(safe-area-inset-right)) 4rem
+    max(1rem, env(safe-area-inset-left));
+}
+
+h1 { font-size: 1.5rem; margin: 0.5rem 0 1rem; line-height: 1.25; }
+h2 { font-size: 1.15rem; margin: 1.6rem 0 0.5rem; line-height: 1.3; }
+h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+p { margin: 0.5rem 0; }
+.lead { color: var(--muted); margin: -0.6rem 0 1rem; }
+a { color: var(--accent); }
+code { font-size: 0.9em; overflow-wrap: anywhere; }
+[id] { scroll-margin-top: 7rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The sticky menu: wraps onto a second line on a phone. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  padding: 0.2rem max(0.75rem, env(safe-area-inset-right)) 0.2rem
+    max(0.75rem, env(safe-area-inset-left));
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Below 800 px the menu is a wrapping box of its own beside the right group,
+   so Add and Log out stay together at the right of the first row while the
+   links wrap inside the menu. */
+.menu { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; }
+
+.menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 0 0.42rem;
+  text-decoration: none;
+  font-size: 0.92rem;
+  border-bottom: 3px solid transparent;
+}
+
+.menu a[aria-current] {
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.logout { margin: 0 0 0 auto; }
+.logout button { min-height: 2.6rem; border-color: transparent; color: var(--muted); }
+
+/* Buttons and links that look like them. */
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button, a.button, summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+button.danger { color: var(--warm); border-color: var(--warm); }
+
+/* The header's optional button (pages.layout's `add`), before Log out:
+   the right group starts at it and Log out follows without a gap. */
+.top a.add { margin: 0 0 0 auto; padding: 0.2rem 0.8rem; }
+.top a.add + .logout { margin-left: 0; }
+
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details { margin: 0.4rem 0; }
+details[open] > summary { margin-bottom: 0.5rem; }
+
+/* Fields: the label wraps its input, one per line. */
+label { display: block; font-weight: 600; }
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  font-weight: 400;
+}
+
+input[type="file"] { padding: 0.5rem 0.6rem; }
+
+input[type="checkbox"] {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+label.check, .field.switch label:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+.hint, .meta { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+.hint { margin: 0.2rem 0 0; }
+.quiet { color: var(--muted); }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0.6rem; }
+
+form.settings, form.login {
+  display: grid;
+  gap: 1rem;
+}
+
+fieldset {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.6rem 0.9rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+legend { padding: 0 0.4rem; font-weight: 600; }
+fieldset > p { margin: 0; }
+
+.field { margin: 0; }
+.field.switch { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; }
+.field.switch .hint { grid-column: 1 / -1; }
+
+.card {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--soft);
+}
+
+.card > * { margin: 0; }
+.login { max-width: 22rem; margin: 1.5rem auto; }
+
+/* Notices. */
+.notice, .error {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.notice { background: var(--now-bg); }
+.notice:empty, .error:empty { display: none; }
+.error { border-left-color: var(--warm); background: var(--warm-bg); }
+.counts { color: var(--muted); margin: 0.6rem 0; }
+
+/* Lists of lines and the pieces of a line, shared by every page. */
+.documents, .others {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.document, .others li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; }
+
+.dot {
+  flex: none;
+  align-self: center;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--space-colour, var(--muted));
+}
+
+.when { font-weight: 600; font-variant-numeric: tabular-nums; }
+.title { font-weight: 600; }
+a.title { color: var(--ink); text-decoration: none; }
+a.title:hover { text-decoration: underline; }
+
+.badge {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* The Settings page's folds: one per feature, closed until tapped. */
+details.fold {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0 0.9rem;
+}
+
+details.fold > summary {
+  justify-content: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+}
+
+details.fold[open] { display: grid; gap: 0.7rem; padding-bottom: 0.9rem; }
+.fold-links { margin: 0; padding-left: 1.2rem; }
+.fold-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* From 800 px: the menu in one row. */
+@media (min-width: 800px) {
+  html { font-size: 16px; }
+  main { padding-top: 1.25rem; }
+  .menu { display: flex; flex-wrap: wrap; flex: 1 1 auto; }
+}
+
+@media (max-width: 360px) {
+  .pair { grid-template-columns: 1fr; }
+}
+
+/* On paper: the content only, black on white. */
+@media print {
+  :root { --ink: #000; --muted: #444; --paper: #fff; --soft: #fff; --line: #999; --now-bg: #fff; --warm-bg: #fff; }
+  .top, form { display: none !important; }
+  main { max-width: none; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "books",
+  "title": "Books",
+  "description": "Pick e-books. They land in the Read room.",
+  "tier": 2,
+  "namespace": "tunnel",
+  "door": "main",
+  "ports": { "bindery": 8787 },
+  "ram_mb": 256,
+  "needs": [],
+  "links": [
+    { "title": "Books", "path": "/books/" }
+  ],
+  "rotate": { "env": [], "password": ["BOOKS_PASSWORD"] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://github.com/vavallee/bindery/releases"
+}

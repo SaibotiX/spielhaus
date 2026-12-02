@@ -1,0 +1,17 @@
+{
+  "name": "hub2",
+  "title": "Hub",
+  "description": "Your week, your files and your PDFs in one place.",
+  "tier": 2,
+  "namespace": "plain",
+  "door": "documents",
+  "ports": { "hub2": 8090 },
+  "ram_mb": 384,
+  "needs": [],
+  "links": [
+    { "title": "Hub", "path": "/hub/" }
+  ],
+  "rotate": { "env": ["HUB2_PASSWORD", "HUB2_API_KEY"], "password": [] },
+  "pinned": "2026-01-01",
+  "release_notes": "https://docs.python.org/3.14/whatsnew/changelog.html"
+}

@@ -1,0 +1,153 @@
+/* rooms/hub2/www/files/files.css — the file browser: breadcrumbs, the
+   tools, the search, the list of folders and files with their menus, the
+   select mode's bar, the upload lines, the file page's history and the
+   text editor. Narrow screens first (one column, tap targets of at
+   least 44 px); the drag highlights only matter with a mouse. */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Breadcrumbs: Files › A › B, wrapping on a phone. */
+.crumbs { display: flex; flex-wrap: wrap; gap: 0 0.3rem; margin: -0.4rem 0 0.8rem; }
+.crumbs a, .crumbs span { display: inline-flex; align-items: center; min-height: 44px; }
+.crumbs > * + *::before { content: "\203a"; color: var(--muted); margin-right: 0.3rem; }
+.crumbs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
+.crumbs a.drop-target { outline: 2px dashed var(--accent); outline-offset: 2px; }
+
+/* The tools: Add files, New folder, New text file, Select. */
+.tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.4rem; margin: 0 0 0.6rem; }
+.tools > details { margin: 0; }
+.tools > details[open] { flex: 1 1 100%; order: 10; }
+.tools a.tool { margin: 0; }
+
+.search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; margin: 0.6rem 0; }
+.search .grow { flex: 1 1 12rem; }
+.search label { margin: 0; }
+.sort { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.7rem; color: var(--muted); }
+.sort a { display: inline-flex; align-items: center; min-height: 44px; }
+.sort a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
+
+/* The list. */
+.file-list { list-style: none; margin: 0.4rem 0 1rem; padding: 0; border-top: 1px solid var(--line); }
+.file-list.drop-active { outline: 2px dashed var(--accent); outline-offset: 4px; }
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "pick chip name menu" "pick chip meta menu";
+  align-items: center;
+  gap: 0 0.6rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.row .pick { grid-area: pick; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.row .chip { grid-area: chip; }
+.row .name { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
+.row .name > a:first-child { font-weight: 600; color: var(--ink); text-decoration: none; }
+.row .name > a:first-child:hover { text-decoration: underline; }
+.row .place { display: block; font-size: 0.85rem; }
+.row .meta { grid-area: meta; }
+.row .row-menu { grid-area: menu; margin: 0; }
+.row.folder .name > a:first-child::before { content: "\25B8  "; }
+.row.dragging { opacity: 0.5; }
+.row.drop-into { background: var(--now-bg); }
+.row.drop-before { box-shadow: inset 0 3px 0 var(--accent); }
+.empty { padding: 1rem 0; color: var(--muted); }
+
+.chip {
+  display: inline-block;
+  min-width: 3.4rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted);
+  background: var(--soft);
+}
+.chip.type-pdf { color: var(--warm); border-color: var(--warm); }
+.chip.type-folder { color: var(--accent); border-color: var(--accent); }
+.chip.type-image, .chip.type-web { color: var(--ok); border-color: var(--ok); }
+
+/* A row's menu: a details whose body opens below the row, right-aligned,
+   never wider than the phone. */
+.row-menu > summary { padding: 0.2rem 0.6rem; font-size: 1.2rem; line-height: 1; }
+.row-menu[open] > summary { margin: 0; background: var(--soft); }
+.row-menu .menu-body {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  display: grid;
+  gap: 0.5rem;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--paper);
+  box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.18);
+}
+.menu-body form { display: grid; gap: 0.4rem; margin: 0; }
+.menu-body a.button, .menu-body button { width: 100%; }
+
+/* Select mode's bar. */
+.batch { margin: 0.6rem 0; }
+.batch .pair { grid-template-columns: 1fr auto; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.actions form { margin: 0; }
+
+/* The upload lines. */
+.upload-list { list-style: none; margin: 0; padding: 0; }
+.upload-list li { padding: 0.3rem 0; overflow-wrap: anywhere; }
+.upload-list li.refused { color: var(--warm); }
+.upload-list .choices { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }
+.upload-list form { display: inline; margin: 0 0 0 0.4rem; }
+
+/* The file page. */
+.note { white-space: pre-wrap; padding: 0.5rem 0.7rem; border-left: 3px solid var(--line); }
+.table-wrap { overflow-x: auto; }
+table.versions { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+table.versions th, table.versions td { padding: 0.4rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.versions td.actions { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+table.versions details { margin: 0; }
+.document-edit, .document-move, .document-delete, .move, .new-folder { display: grid; gap: 0.6rem; }
+
+/* The text editor. */
+.text-editor { display: grid; gap: 0.6rem; }
+.text-editor textarea {
+  display: block;
+  width: 100%;
+  min-height: 60vh;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.document-edit textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  font-weight: 400;
+}
+
+@media (max-width: 480px) {
+  .row { gap: 0 0.4rem; }
+  .chip { min-width: 2.6rem; font-size: 0.7rem; }
+  .batch .pair { grid-template-columns: 1fr; }
+}

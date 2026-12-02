@@ -1,0 +1,99 @@
+# rooms/butler/compose.yaml — the butler: a small program of the house's
+# own (rooms/butler/app, run by the hub's pinned official Python image)
+# that runs errands in the other rooms for the AI room. It holds every
+# other room's key, so the AI room holds none: Claude Code there can reach
+# the internet and reads what strangers wrote, so it only asks the butler
+# for an errand from a fixed list, and the butler goes to the room with
+# that room's key. A plain room: no network_mode, no networks, so it lands
+# on the internal spielhaus-plain network (no route out). It reaches the
+# plain rooms by name and the rooms inside the VPN tunnels through the
+# socket files their relays make (services ai-relay and manga-relay). It
+# has no port and no page: its doors are two socket files. The one for
+# the AI room is data/butler/door/butler.sock, which that room mounts
+# read-only. The other, data/butler.radio/radio.sock, is for the radio of
+# the World room: on it only three errands of the Music room are found
+# (look an album up, want one album, see where it stands;
+# app/core/radiodoor.py), ten wanted albums a day at most, and the World
+# room mounts its folder read-only. Caddy has no route
+# to the butler (Caddyfile) and the dashboard shows no tile. Paths are
+# relative to the repository root. Runs as PUID:PGID with every capability
+# dropped. The mounts:
+#   /app     the code, read-only from the checkout (init.sh restarts the
+#            container when its hash changed)
+#   /door    where the butler makes butler.sock (mode 600, folder mode 700)
+#   /radio   where it makes radio.sock (mode 600, folder mode 700): a
+#            folder beside data/butler, so that the World room is handed
+#            this one folder and nothing else of the butler's
+#   /tunnel  the main tunnel relay's sockets, one per room, read-only: the
+#            butler only connects to them, ai-relay makes them
+#   /manga   the manga relay's socket, read-only for the same reason
+#   /state   refused.json, the guard: a password a room refused once is
+#            never sent again (it holds no secret)
+# The rooms' values come from .env at every start; the butler removes them
+# from its environment once read. An empty value only closes that room's
+# errands (`butler rooms` shows it as "no key"); it never stops the room.
+services:
+  butler:
+    image: python:3.14.8-alpine            # the hub's pin: no new image
+    container_name: spielhaus-butler
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    working_dir: /app
+    # -B no byte-code files (the code is read-only), -E no PYTHON* variables,
+    # -s no user site directory
+    command: ["python3", "-B", "-E", "-s", "/app/main.py"]
+    environment:
+      - TZ=${TZ}
+      - BUTLER_DOOR=/door                  # the door: butler.sock
+      - BUTLER_TUNNEL=/tunnel              # the main tunnel relay's sockets
+      - BUTLER_MANGA=/manga                # the manga relay's socket
+      - BUTLER_STATE=/state                # the guard's refused.json
+      - BUTLER_RADIO=/radio                # the second door: radio.sock
+      # the torrents room's disk guard lines, for the butler's words and its
+      # torrents.start refusal (defaults as in rooms/torrents/tick.sh)
+      - SPIELHAUS_DISK_LOW_GB=${SPIELHAUS_DISK_LOW_GB:-12}
+      - SPIELHAUS_DISK_OK_GB=${SPIELHAUS_DISK_OK_GB:-20}
+      - MOVIES_API_KEY=${MOVIES_API_KEY}           # movies
+      - SERIES_API_KEY=${SERIES_API_KEY}           # series
+      - MUSIC_API_KEY=${MUSIC_API_KEY}             # music
+      - BOOKS_API_KEY=${BOOKS_API_KEY}             # books
+      - INDEXERS_API_KEY=${INDEXERS_API_KEY}       # indexers
+      - USENET_API_KEY=${USENET_API_KEY}           # usenet
+      - TORRENTS_USER=${TORRENTS_USER}             # torrents
+      - TORRENTS_PASSWORD=${TORRENTS_PASSWORD}     # torrents
+      - WATCH_USER=${WATCH_USER}                   # watch
+      - WATCH_PASSWORD=${WATCH_PASSWORD}           # watch
+      - LISTEN_USER=${LISTEN_USER}                 # listen
+      - LISTEN_PASSWORD=${LISTEN_PASSWORD}         # listen
+      - READ_USER=${READ_USER}                     # read
+      - READ_PASSWORD=${READ_PASSWORD}             # read
+      - FILES_USER=${FILES_USER}                   # files
+      - FILES_PASSWORD=${FILES_PASSWORD}           # files
+      - NOTIFY_TOKEN=${NOTIFY_TOKEN}               # notify (publishing only)
+      - CALENDAR_USER=${CALENDAR_USER}             # calendar
+      - CALENDAR_PASSWORD=${CALENDAR_PASSWORD}     # calendar
+      - MANGA_USER=${MANGA_USER}                   # manga
+      - MANGA_PASSWORD=${MANGA_PASSWORD}           # manga
+    volumes:
+      - ./rooms/butler/app:/app:ro
+      - ./data/butler/door:/door
+      - ./data/butler/tunnel:/tunnel:ro
+      - ./data/butler/manga:/manga:ro
+      - ./data/butler/state:/state
+      - ./data/butler.radio:/radio
+    # a small scratch /tmp; the rest of the container is the image's
+    tmpfs:
+      - /tmp:size=64m,mode=1777,nosuid,nodev,noexec
+    mem_limit: 96m                         # room.json ram_mb
+    pids_limit: 512
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the image has no curl: one line of python3 asks the door itself
+      # (GET /ping through butler.sock) and wants a 200
+      test: ["CMD", "python3", "-I", "-S", "-c", "import socket, sys; s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); s.settimeout(8); s.connect('/door/butler.sock'); s.sendall(b'GET /ping HTTP/1.0\\r\\n\\r\\n'); sys.exit(0 if s.recv(64).startswith(b'HTTP/1.0 200') else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s

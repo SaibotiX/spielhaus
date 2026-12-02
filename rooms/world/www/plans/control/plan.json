@@ -1,0 +1,7 @@
+{
+  "about": "A thing at which the player does what another feature of the place offers: a projector for a screen.",
+  "stands": "many",
+  "settings": {
+    "of": { "kind": "feature" }
+  }
+}

@@ -1,0 +1,27 @@
+/* rooms/hub2/www/pemacs/shortcuts.css — the Shortcuts page
+   (pemacs/shortcutpage.py), linked on every hub page by the pemacs
+   feature; every selector names an element of that page only. "Try a key"
+   sits in a box above the forms, one fieldset per group, one row per
+   shortcut: the label over its two key fields on a phone, in one line from
+   700 px. The key fields are monospace; the long :not() chain outranks the
+   base rule for inputs in core/style.css. */
+section#try { display: grid; gap: 0.4rem; margin: 0.8rem 0 1rem; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--soft); }
+section#try > * { margin: 0; }
+#try-key { font-family: ui-monospace, monospace; }
+#try-key-result { min-height: 1.4em; overflow-wrap: anywhere; }
+form.shortcuts { display: grid; gap: 1rem; }
+fieldset.key-group { min-width: 0; }
+div.key-row { display: grid; gap: 0.3rem; min-width: 0; }
+div.key-row + div.key-row { padding-top: 0.7rem; border-top: 1px solid var(--line); }
+div.key-row > * { min-width: 0; margin: 0; }
+div.key-row label { font-size: 0.9rem; }
+span.key-label { font-weight: 700; }
+input.key-field[type="text"]:not([disabled]):not([readonly]) { font-family: ui-monospace, monospace; min-height: 44px; }
+p.key-default, p.key-note { color: var(--muted); font-size: 0.9rem; font-weight: 400; overflow-wrap: anywhere; }
+form.shortcuts-reset { margin: 1.5rem 0 0; }
+
+@media (min-width: 700px) {
+  div.key-row { grid-template-columns: minmax(10em, 1fr) 14em 14em; align-items: end; gap: 0.3rem 0.8rem; }
+  div.key-row > p { grid-column: 1 / -1; }
+  form.shortcuts input.key-field[type="text"]:not([disabled]):not([readonly]) { max-width: 14em; }
+}

@@ -1,0 +1,45 @@
+# Radicale configuration — rendered by rooms/calendar/init.sh into
+# data/calendar.config/config on every `up` (read by the container as
+# /config/config, read-only). Do not edit the rendered copy: init.sh replaces
+# it. ${hash_method} and ${users_fingerprint} are filled in by init.sh.
+# users-fingerprint: ${users_fingerprint}
+
+[server]
+# every interface of the container; only Caddy and the butler reach it on the
+# internal spielhaus-plain network
+hosts = 0.0.0.0:5232
+# the house's URL prefix
+script_name = /calendar
+# bytes per request; Radicale's default is 100 MB
+max_content_length = 500000
+
+[auth]
+# the room's own Basic login from the users file; never http_remote_user,
+# which would trust a Remote-User header from any client on the network
+type = htpasswd
+htpasswd_filename = /data/users
+htpasswd_encryption = ${hash_method}
+
+[rights]
+# a user sees only their own collections
+type = owner_only
+
+[storage]
+filesystem_folder = /data/collections
+# No copies of deleted data: Radicale keeps a parsed copy of every item in
+# the collection's .Radicale.cache/item/ and drops a deleted item's copy only
+# at the next write into that collection. This hook runs after every change
+# (as the room's user, in this folder) and removes the cache entries whose
+# item file is gone, so no copy of a deleted item stays.
+# The history and sync-token entries (.Radicale.cache/history/, sync-token/)
+# hold names and etags and no content; a client's incremental sync needs
+# them, so they are kept (Radicale prunes them after max_sync_token_age).
+hook = find . -path "*/.Radicale.cache/item/*" -type f -exec sh -c 'for f; do c=$(dirname "$(dirname "$(dirname "$f")")"); [ -e "$c/$(basename "$f")" ] || rm -f -- "$f"; done' sh {} + ; true
+
+[web]
+# no web interface: the room is an account for CalDAV and CardDAV clients, not a page
+type = none
+
+[logging]
+# Radicale's info level is a request log, which no room may keep
+level = warning

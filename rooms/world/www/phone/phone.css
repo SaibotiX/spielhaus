@@ -1,0 +1,221 @@
+/* rooms/world/www/phone/phone.css — the looks of the phone: its bodies (the
+   slab that is the phone itself, and what lies beside it), the slab's
+   screen with the strip and the keys, the home screen, what apps build
+   their screens from (kit.js), and the phone's looks for the game's own
+   buttons and fields while they are shown on it. The phone brings this
+   sheet itself (phone.js fetches it). Every class of the phone starts with
+   wd-phone-.
+
+   Nothing on the phone is a rectangle with a line round it: whoever made
+   it knew no such thing. A plate (a button, a field) is a six-sided beam
+   seen from its side, with a point at both ends, as the body is one stood
+   upright; a switch is a cube that is there or is not; what parts one thing
+   from the next is a seam of teeth. Where the glass lies inside a body
+   (--wd-phone-left, -right, -top, -bottom, and for the slab -shoulder and
+   -hip, the heights between which its sides are upright), body.js says. */
+
+/* --- a body: a frame of beams round a glass (body.js) --- */
+
+.wd-ui > .wd-phone {
+  position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none;
+  filter: drop-shadow(0 8px 0 rgba(16, 24, 32, 0.32));
+  transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.2s linear, visibility 0s;
+  --wd-phone-seam:
+    linear-gradient(135deg, #e3d6ba 25%, transparent 25%) 0 0 / 12px 6px repeat-x,
+    linear-gradient(225deg, #e3d6ba 25%, transparent 25%) 0 0 / 12px 6px repeat-x;
+}
+.wd-ui > .wd-phone-away {
+  opacity: 0; visibility: hidden;
+  transition: transform 0.26s ease-in, opacity 0.2s linear, visibility 0s 0.26s;
+}
+.wd-ui > .wd-phone-held { transition: none; }
+
+/* everything of a body lies on one plate, which is what turns over */
+.wd-phone-turn { position: absolute; inset: 0; pointer-events: none; }
+.wd-phone-grip, .wd-phone-glass { position: absolute; inset: 0; pointer-events: auto; }
+.wd-phone-grip { cursor: grab; touch-action: none; }
+.wd-phone-held .wd-phone-grip, .wd-phone-held .wd-phone-strip { cursor: grabbing; }
+.wd-phone-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* the two ends by which a body is made wider or narrower, where its form has them */
+.wd-phone-end {
+  position: absolute; top: 0; bottom: 0; width: var(--wd-phone-ends); pointer-events: auto;
+  cursor: ew-resize; touch-action: none;
+}
+.wd-phone-end-left { left: 0; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.wd-phone-end-right { right: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+/* --- the slab: the phone itself (forms/slab.js) --- */
+
+.wd-phone-slab .wd-phone-glass { background: var(--wd-paper); }
+
+/* --- the ribbon: what lies beside the phone, flat, like a film's subtitles
+   (forms/ribbon.js). Its glass is dark and lets the world shine through:
+   what stands on it is read at a glance and is in nobody's way. --- */
+
+.wd-ui > .wd-phone-ribbon { filter: drop-shadow(0 4px 0 rgba(16, 24, 32, 0.28)); }
+.wd-phone-ribbon .wd-phone-glass {
+  background: rgba(22, 29, 52, 0.86); transition: background-color 0.25s linear;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+
+/* --- the strip over the screen, the stage, the keys under it --- */
+
+.wd-phone-strip {
+  position: absolute; left: var(--wd-phone-left); right: var(--wd-phone-right); top: var(--wd-phone-top);
+  height: calc(var(--wd-phone-shoulder) - var(--wd-phone-top)); box-sizing: border-box; padding-bottom: 2px;
+  display: flex; align-items: flex-end; justify-content: center; gap: 1px;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  font: 600 0.9rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--wd-soft);
+}
+.wd-phone-crumb {
+  min-height: 32px; padding: 0 3px; display: grid; place-items: center;
+  font: inherit; color: inherit; background: none; border: 0;
+}
+button.wd-phone-crumb { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+button.wd-phone-crumb:focus-visible { outline: 0; color: #fff; background: var(--wd-accent); }
+.wd-phone-crumb-on { color: var(--wd-ink); }
+.wd-phone-crumb-gap { min-height: 32px; display: grid; place-items: center; opacity: 0.6; }
+
+.wd-phone-stage {
+  position: absolute; left: var(--wd-phone-left); right: var(--wd-phone-right);
+  top: calc(var(--wd-phone-shoulder) + 2px); bottom: calc(var(--wd-phone-hip) + 26px);
+}
+.wd-phone-view {
+  position: absolute; inset: 0; box-sizing: border-box; padding: 6px 16px 22px;
+  overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; visibility: hidden;
+  scrollbar-width: thin; scrollbar-color: #d6c8a8 transparent;
+}
+.wd-phone-view.wd-phone-on { visibility: visible; }
+.wd-phone-in { animation: wd-phone-in 0.16s ease-out; }
+.wd-phone-back { animation: wd-phone-back 0.16s ease-out; }
+.wd-phone-title {
+  margin: 0 0 12px; padding-bottom: 12px; font-size: 1.2rem; text-align: center;
+  background: var(--wd-phone-seam); background-position: 0 100%;
+}
+
+/* the keys straddle the line where the screen begins to narrow: their
+   lower half lies in the point */
+.wd-phone-keys {
+  position: absolute; left: var(--wd-phone-left); right: var(--wd-phone-right);
+  bottom: calc(var(--wd-phone-hip) - 24px); height: 46px;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: var(--wd-phone-seam);
+}
+.wd-phone-key {
+  width: 48px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: transparent; border: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.wd-phone-key:hover, .wd-phone-key:focus-visible { outline: 0; background: #ffe9d6; }
+.wd-phone-key:active { background: #ffd0b0; }
+.wd-phone-key:disabled { opacity: 0.28; cursor: default; background: transparent; }
+
+/* --- the home screen: the apps, like a honeycomb --- */
+
+.wd-phone-apps {
+  list-style: none; margin: 10px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 6px;
+}
+.wd-phone-apps > li { grid-column: span 2; display: grid; justify-items: center; }
+.wd-phone-apps > li:nth-child(5n + 4) { grid-column: 2 / span 2; }
+.wd-phone-app {
+  display: grid; justify-items: center; gap: 3px; padding: 2px 0; cursor: pointer;
+  font: inherit; color: var(--wd-ink); background: none; border: 0;
+}
+.wd-phone-plate { display: block; transition: transform 0.08s; }
+.wd-phone-app:hover .wd-phone-plate { transform: translateY(-2px); }
+.wd-phone-app:active .wd-phone-plate { transform: translateY(2px); }
+.wd-phone-app-name { padding: 1px 8px; font-size: 0.86rem; font-weight: 600; }
+.wd-phone-app:focus-visible { outline: 0; }
+.wd-phone-app:focus-visible .wd-phone-app-name { color: #fff; background: var(--wd-accent); }
+
+/* --- what screens are built from (kit.js) --- */
+
+.wd-phone-lead { display: flex; flex-direction: column; justify-content: center; gap: 1px; width: 100%; margin: 0 0 10px; }
+.wd-phone-lead-label { font-weight: 700; }
+.wd-phone-lead-about { color: var(--wd-soft); font-size: 0.9rem; line-height: 1.3; }
+
+.wd-phone-figure {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 16px 2px 12px; background: var(--wd-phone-seam);
+}
+.wd-phone-figure:first-child { background: none; padding-top: 4px; }
+.wd-phone-figure-label { font-weight: 600; }
+.wd-phone-figure-value { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* --- the game's own buttons and fields, as the phone shows them --- */
+
+/* a plate: a beam seen from its side, cut to a point at both ends. The four
+   slanted edges are drawn by four small backgrounds, the two long ones by a
+   shadow inside. */
+.wd-phone .wd-button, .wd-phone .wd-field, .wd-phone .wd-select, .wd-phone-lead {
+  --wd-cut: 14px; --wd-face: #fff; --wd-rim: var(--wd-ink);
+  box-sizing: border-box; min-height: 44px; border: 0; border-radius: 0; cursor: pointer;
+  padding: 8px calc(var(--wd-cut) + 8px); font: inherit; color: var(--wd-ink); text-align: left;
+  clip-path: polygon(var(--wd-cut) 0, calc(100% - var(--wd-cut)) 0, 100% 50%,
+    calc(100% - var(--wd-cut)) 100%, var(--wd-cut) 100%, 0 50%);
+  box-shadow: inset 0 2px var(--wd-rim), inset 0 -2px var(--wd-rim);
+  --wd-plate:
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--wd-rim) calc(50% - 0.5px), var(--wd-rim) calc(50% + 2px), transparent calc(50% + 2px)) left top / var(--wd-cut) 50% no-repeat,
+    linear-gradient(to bottom left, transparent calc(50% - 0.5px), var(--wd-rim) calc(50% - 0.5px), var(--wd-rim) calc(50% + 2px), transparent calc(50% + 2px)) right top / var(--wd-cut) 50% no-repeat,
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--wd-rim) calc(50% - 0.5px), var(--wd-rim) calc(50% + 2px), transparent calc(50% + 2px)) left bottom / var(--wd-cut) 50% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 0.5px), var(--wd-rim) calc(50% - 0.5px), var(--wd-rim) calc(50% + 2px), transparent calc(50% + 2px)) right bottom / var(--wd-cut) 50% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)) 0 0 / 100% 8px no-repeat;
+  background: var(--wd-plate), var(--wd-face);
+}
+.wd-phone .wd-button { font-weight: 600; text-align: center; --wd-face: #f6ead2; }
+.wd-phone .wd-button:active, .wd-phone-lead:active { --wd-face: #ffd9bd; transform: translateY(1px); }
+.wd-phone .wd-main { --wd-face: var(--wd-accent); color: #fff; }
+.wd-phone .wd-quiet {
+  --wd-rim: transparent; --wd-face: transparent; background: transparent; box-shadow: none; text-decoration: underline;
+}
+.wd-phone .wd-field, .wd-phone .wd-select { cursor: auto; }
+/* a field to choose in: a small point at its right says that it opens */
+.wd-phone .wd-select {
+  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: calc(var(--wd-cut) + 30px);
+  overflow: hidden; text-overflow: ellipsis;
+  background:
+    linear-gradient(to top right, transparent 50%, var(--wd-ink) 50%) right calc(var(--wd-cut) + 16px) center / 6px 7px no-repeat,
+    linear-gradient(to top left, transparent 50%, var(--wd-ink) 50%) right calc(var(--wd-cut) + 10px) center / 6px 7px no-repeat,
+    var(--wd-plate), var(--wd-face);
+}
+.wd-phone-lead { --wd-cut: 18px; --wd-face: #f6ead2; min-height: 62px; }
+/* a plate that has the keyboard: its rim turns to the accent */
+.wd-phone .wd-button:focus-visible, .wd-phone .wd-field:focus, .wd-phone .wd-select:focus-visible,
+.wd-phone-lead:focus-visible { outline: 0; --wd-rim: var(--wd-accent); }
+.wd-phone .wd-quiet:focus-visible { color: var(--wd-accent); }
+
+/* a switch: an empty six-sided seat, or the cube that sits in it */
+.wd-phone .wd-check {
+  appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 30px; height: 34px; cursor: pointer;
+  display: grid; place-items: center; background: var(--wd-ink);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.wd-phone .wd-check::before {
+  content: ""; width: 25px; height: 29px; background: #fff;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.wd-phone .wd-check:checked::before {
+  background: conic-gradient(from 300deg, #ffc2b0 0 120deg, #a8322f 120deg 240deg, #f0654a 240deg);
+}
+.wd-phone .wd-check:focus-visible { outline: 0; background: var(--wd-accent); }
+
+/* what parts one thing from the next: a seam of teeth, never a line */
+.wd-phone .wd-option { padding: 16px 0 12px; border-bottom: 0; background: var(--wd-phone-seam); }
+.wd-phone .wd-option:first-child { padding-top: 2px; background: none; }
+.wd-phone .wd-option > p { margin: 0 0 4px; }
+.wd-phone .wd-badges { margin-top: 14px; }
+.wd-phone .wd-list > li, .wd-phone .wd-radio-list > li { border-top: 0; }
+.wd-phone .wd-list > li + li, .wd-phone .wd-radio-list > li + li {
+  background: linear-gradient(90deg, #e3d6ba 50%, transparent 50%) 0 0 / 8px 2px repeat-x;
+}
+
+@keyframes wd-phone-in { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes wd-phone-back { from { transform: translateX(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-ui > .wd-phone, .wd-ui > .wd-phone-away { transition: none; }
+  .wd-phone-in, .wd-phone-back { animation: none; }
+  .wd-phone-plate { transition: none; }
+}

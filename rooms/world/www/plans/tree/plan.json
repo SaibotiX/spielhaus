@@ -1,0 +1,10 @@
+{
+  "about": "A tree that carries brooches: the koi that left a pond. A full tree goes into the pond's book and a young one grows in its place; old trees can be planted out on plain ground of the place and looked at there.",
+  "stands": "once",
+  "settings": {
+    "of": { "kind": "feature", "plan": "pond" },
+    "holds": { "kind": "number", "default": 16, "least": 1, "most": 40 },
+    "plants": { "kind": "number", "default": 6, "least": 0, "most": 24 },
+    "sprite": { "kind": "sprite" }
+  }
+}

@@ -1,0 +1,61 @@
+# rooms/tube/compose.yaml — the tube room: MeTube 2026.09.20, a web front
+# end for yt-dlp that fetches single videos and follows channel and playlist
+# subscriptions, in the main tunnel's namespace.
+# Paths are relative to the repository root. MeTube has no login: the
+# documents door's identity gate and the Fetch-Metadata rule protect it.
+# Every setting is an environment variable here; there is no seed file.
+# Never add YTDL_OPTIONS_FILE, YTDL_NIGHTLY_UPDATE_TIME, remote_components,
+# plugin_dirs or a cookies file (no code is fetched or loaded at run time).
+services:
+  tube:
+    image: ghcr.io/alexta69/metube:2026.09.20
+    container_name: spielhaus-tube
+    restart: unless-stopped
+    network_mode: "service:tunnel"
+    depends_on:
+      tunnel:
+        condition: service_healthy
+        restart: true
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - URL_PREFIX=/tube/
+      - DOWNLOAD_DIR=/library/tube
+      - STATE_DIR=/state
+      - TEMP_DIR=/library/tube/.tmp
+      - 'OUTPUT_TEMPLATE_CHANNEL=%(channel)s/%(title)s [%(id)s].%(ext)s'
+      - MAX_CONCURRENT_DOWNLOADS=1
+      - DELETE_FILE_ON_TRASHCAN=true
+      - SUBSCRIPTION_DEFAULT_CHECK_INTERVAL=180
+      - 'YTDL_OPTIONS={"sleep_interval":5,"max_sleep_interval":20,"sleep_requests":2}'
+      - CORS_ALLOWED_ORIGINS=
+      - ALLOW_PRIVATE_ADDRESSES=false
+      - ALLOW_YTDL_OPTIONS_OVERRIDES=false
+      - DOWNLOAD_DIRS_INDEXABLE=false
+      - ENABLE_ACCESSLOG=false             # no request log in any room
+    volumes:
+      - ./data/library/tube:/library/tube
+      - ./data/tube:/state
+      # The image declares VOLUME /downloads (its default DOWNLOAD_DIR). Nothing
+      # is written there because DOWNLOAD_DIR points at /library/tube, but
+      # without a bind Docker would create an anonymous volume, which
+      # `doctor` refuses (every declared VOLUME is bound
+      # under ./data/). The directory stays empty. It lies beside the state
+      # folder, never inside it: MeTube can write /state, and a mount whose source
+      # lay in there it could swap for a link to any folder of the server (`doctor`
+      # refuses a mount inside a folder a container can write).
+      - ./data/tube.downloads:/downloads
+    mem_limit: 384m
+    pids_limit: 512
+    cap_drop: [ALL]                        # the entrypoint chowns, then drops to PUID:PGID
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, KILL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the tunnel probe first (any HTTP answer), then MeTube's page under its prefix
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:9999 && curl -fsS -o /dev/null http://127.0.0.1:8081/tube/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
